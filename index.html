@@ -1,9 +1,66 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Limay Louie</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend Developer</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="style.css?v=range1">
+<script defer src="profile.js?v=graphite9"></script>
+<script defer src="page.js?v=range1"></script>
+<script defer src="portrait.js?v=range1"></script>
 </head>
 <body>
-    <h1>Hello World</h1>
+<main>
+<section class="hero" id="top">
+  <div class="stage"><h1></h1><img alt=""><canvas aria-hidden="true"></canvas></div>
+  <header>
+    <a href="#top" aria-label="Home" class="mark">
+      <svg aria-hidden="true" width="264" height="341" viewBox="0 0 264 341" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g id="ld-left">
+      <path id="ld-left-base" d="M51.4828 292.274C0.489753 240.448 41.4672 136.403 73.743 74.149C106.019 11.8955 58.185 211.147 108.091 235.953C157.997 260.76 206.276 241.636 210.679 254.505C215.083 267.374 102.476 344.1 51.4828 292.274Z" fill="#EED3B5"/>
+      <path id="ld-left-highlight" d="M51.4831 292.274C18.748 262.934 28.748 203.434 28.748 203.434C28.748 203.434 58.1853 211.147 108.091 235.954C157.998 260.76 206.276 241.636 210.68 254.505C215.083 267.374 102.476 344.1 51.4831 292.274Z" fill="#F7E9DA"/>
+      </g>
+      <g id="ld-right">
+      <path id="ld-right-base" d="M183.606 102.054C187.13 87.7955 168.046 40.3053 163.843 6.28567C159.64 -27.734 311.748 150.934 243.749 212.436C197.749 256.436 140.249 233.436 123.381 208.017C108.373 188.033 96.975 159.155 117.082 131.116C137.19 103.076 180.082 116.313 183.606 102.054Z" fill="#EED3B5"/>
+      <path id="ld-right-highlight" d="M183.606 102.054C211.77 100.721 240.451 119.168 257.748 141.434C257.748 141.434 272.248 187.934 243.749 212.436C197.749 256.436 140.249 233.436 123.381 208.016C108.373 188.033 96.748 160.485 117.083 131.115C136.248 103.434 179.748 115.934 183.606 102.054Z" fill="#F7E9DA"/>
+      </g>
+      </svg>
+    </a>
+    <nav id="links">
+      <div><span class="baybayin" lang="tl-Tglg" aria-hidden="true">ᜎᜒ</span><span lang="tl">Likha</span><a href="#study">Portrait</a><a href="#process">Process</a></div>
+      <div><span class="baybayin" lang="tl-Tglg" aria-hidden="true">ᜐ</span><span lang="tl">Salaysay</span><a href="#about">About</a><a href="#contact">Connect</a></div>
+      <div><span class="baybayin" lang="tl-Tglg" aria-hidden="true">ᜂ</span><span lang="tl">Ugnayan</span><a data-email>Get in touch ↗</a></div>
+    </nav>
+    <button class="menu" aria-controls="links" aria-expanded="false">Explore</button>
+  </header>
+  <div class="caption">
+    <div class="role"></div>
+    <button class="intro" type="button">
+      <span class="phrase"></span>
+      <span class="logic" aria-hidden="true"><code>clicks += 1</code><span class="count"></span></span>
+    </button>
+    <span class="feedback" role="status"></span>
+  </div>
+  <a class="cta" data-email>Get in touch →</a>
+  <label class="distortion" title="Portrait distortion">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M2 7Q7 3 12 7T22 7M2 12Q7 8 12 12T22 12M2 17Q7 13 12 17T22 17"/>
+    </svg>
+    <input id="distortion" type="range" min="0" max="100" aria-label="Portrait distortion">
+  </label>
+  <audio id="soundtrack" src="assets/haze.m4a" loop preload="none"></audio>
+  <button class="music paused" type="button" aria-controls="soundtrack" aria-label="Play ambient music" title="Play ambient music"><i></i><i></i><i></i><i></i><i></i></button>
+</section>
+<section class="info">
+  <article id="study"><h2>01 / Portrait</h2><div>Move across the portrait to shift the perspective. Adjust the distortion to reveal the face.
+  <button class="motion" type="button">Pause animation</button><a href="#top">View portrait ↑</a></div></article>
+  <article id="about"><h2>02 / About</h2><div></div></article>
+  <article id="process"><h2>03 / Process</h2><div>I start with a photograph and build a depth map from it. As you move, the closest features shift the most. Layers of animated noise break up the image in red.</div></article>
+  <article id="contact"><h2>04 / Connect</h2><a data-email></a></article>
+</section>
+</main>
 </body>
 </html>

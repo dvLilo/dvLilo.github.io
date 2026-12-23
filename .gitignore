@@ -1,0 +1,16 @@
+# Local portrait preparation
+/models/
+/preview/
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Original photos in the project root
+/*.[jJ][pP][gG]
+/*.[jJ][pP][eE][gG]
+/*.[pP][nN][gG]
+/*.[hH][eE][iI][cC]
+!/apple-touch-icon.png
+
+# macOS
+.DS_Store
