@@ -140,7 +140,7 @@ main.pinned + footer{margin-top:-100dvh}
 #distortion:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #111,0 0 0 3px white}
 #distortion:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px #111,0 0 0 3px white}
 @media(max-width:760px){.distortion{left:5%;gap:8px}#distortion{width:clamp(72px,23vw,100px)}}
-@media(max-width:760px) and (orientation:portrait){.cta[data-email]{bottom:max(58px,7%)}.hero .caption{bottom:max(118px,17%)}}
+@media(max-width:760px) and (orientation:portrait){.hero .cta{bottom:max(58px,7%)}.hero .caption{bottom:max(118px,17%)}}
 @media(max-height:500px) and (orientation:landscape){.hero .cta{bottom:52px}.distortion{left:2%;font-size:11px}#distortion{width:12vw}}
 @media(max-width:760px){
  header{padding:4vw 5vw;grid-template-columns:26% auto auto}

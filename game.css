@@ -1,0 +1,121 @@
+@font-face{font-family:"Jersey 10";src:url("assets/Jersey10-Regular.ttf") format("truetype");font-display:swap}
+.cta{display:inline-flex;align-items:center;gap:.65em;white-space:nowrap}
+html:has(#arcade[open]){overflow:hidden}
+#arcade{
+  --unit:min(3px,.535vw,.474dvh);
+  margin:auto;background:none;border:0;max-width:100%;max-height:100dvh;
+  overscroll-behavior:contain;color:#404040;font:normal clamp(18px,2.6dvh,23px)/1 "Jersey 10",monospace;
+  letter-spacing:0;scrollbar-width:thin;
+}
+#arcade::backdrop{background:#000a;backdrop-filter:blur(5px)}
+.game-panel{display:grid;grid-template-columns:auto auto;align-items:start;padding:40px 6px 6px;gap:10px 0}
+.frame{
+  background:#c6c6c6;border:solid #080808;border-width:var(--unit);
+  box-shadow:inset calc(2 * var(--unit)) calc(2 * var(--unit)) white,
+    inset calc(-2 * var(--unit)) calc(-2 * var(--unit)) #555;
+  border-radius:calc(3 * var(--unit));
+}
+#arcade button{font:inherit;letter-spacing:0;touch-action:manipulation}
+#arcade button:focus-visible{outline:2px solid #161616;outline-offset:1px;z-index:3}
+/* One em is one design pixel on the 176 by 166 workbench. */
+.craft-panel{
+  position:relative;grid-column:2;grid-row:1;
+  font-size:var(--unit);width:176em;height:166em;
+}
+.craft-panel>*{position:absolute}
+#arcade .game-close{
+  right:0;bottom:100%;height:40px;width:40px;text-align:right;
+  color:#fff;font:28px/1 monospace;text-shadow:2px 2px black;
+}
+#arcade .game-close:hover{color:#ff9388}
+#arcade .game-close:focus-visible{outline-color:#fff;outline-offset:-3px}
+.craft-panel h2,.craft-panel h3{font:inherit;margin:0;line-height:1;letter-spacing:0}
+.craft-panel h2{left:28em;top:5em}
+.craft-panel h3{left:7em;top:71em}
+.craft-panel h2 img,.craft-panel h3 img{display:block;height:9em;width:auto;fill:currentColor}
+.book-toggle{
+  width:20em;height:18em;left:4em;top:33em;background:#c5c5c5;border:1em solid #101010;
+  border-radius:2em;box-shadow:inset 1em 1em #fff,inset -1em -1em #565656;
+}
+.book-toggle svg{display:block;width:100%;height:100%}
+.book-toggle:is(:hover,[aria-expanded=true]){background:#e0eccd}
+.craft-grid,.materials,.crafted{display:grid;grid-template-columns:repeat(9,18em)}
+.craft-grid{left:28em;top:15em;grid-template-columns:repeat(3,18em)}
+.craft-arrow{pointer-events:none;left:89em;top:34em;width:22em;height:15em}
+.crafted{left:6em;top:82em}
+.materials{left:6em;top:140em}
+.craft-grid button,.materials button,.crafted button,#craft,.blank{
+  width:18em;height:18em;display:grid;place-items:center;
+  background:#8b8b8b;border:1em solid;border-color:#373737 white white #373737;
+}
+.craft-panel :is(.craft-grid,.materials,.crafted) button{position:relative}
+#craft{left:118em;top:29em;width:26em;height:26em}
+#craft:disabled{cursor:default}
+#craft:enabled{outline:1em solid #fff;outline-offset:1em}
+#arcade .pixel{display:block;width:16em;height:16em;pointer-events:none;filter:drop-shadow(1em 1em #0004)}
+#arcade #craft .pixel{width:19em;height:19em}
+#arcade .craft-panel button:not(.game-close):hover:enabled{background-color:#c4c4c4}
+.craft-grid .guide .pixel{opacity:.48;filter:grayscale(.6)}
+.craft-grid .guide::after{content:"";position:absolute;inset:1em;border:1px dashed #eee}
+.materials button[aria-pressed=true]{z-index:1;outline:1em solid white;box-shadow:0 0 0 2em #333;background:#606974}
+@media(hover:hover){
+  #arcade .craft-panel button[data-name]:hover{z-index:4}
+  .craft-panel button[data-name]:hover::after{
+    content:attr(data-name);position:absolute;bottom:110%;left:0;white-space:nowrap;
+    background:#190d20;color:white;font-size:20px;box-shadow:0 0 0 2px #0d0510;
+    border:2px solid #523175;padding:4px 9px;pointer-events:none;
+  }
+}
+#recipe-book{grid-column:1;grid-row:1;margin:8px 1px 0 0;width:230px;padding:14px;background:#aeaeae}
+#recipe-book h3{font:inherit;font-size:1.25em}
+.collection-bar,.craft-tools{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#progress{font-size:.9em}
+.recipes{display:grid;gap:6px;margin:10px 0}
+#recipe-book button{
+  display:flex;align-items:center;gap:7px;background:#6c6e73;color:white;
+  text-shadow:2px 2px #252528;border:2px solid;border-color:#d3d4d7 #47484b #47484b #d3d4d7;
+  padding:4px 7px;
+}
+#arcade .recipes .pixel{width:30px;height:30px;filter:drop-shadow(2px 2px #0005)}
+#recipe-book .recipes button[aria-pressed=true]{outline:2px solid #fff;background:#414858}
+#recipe-book button:hover:enabled{background:#565b6c}
+.recipes .found::after{content:"✓";margin-left:auto;font:14px Arial}
+#arcade .craft-tools button{font-size:18px;justify-content:center;flex:1;min-height:36px;padding:2px}
+#clear-grid:disabled{opacity:.6;cursor:default}
+#game-guide{margin-top:12px;font-size:18px;line-height:1.1;color:#222}
+#discovery{
+  grid-column:1/-1;width:0;min-inline-size:100%;
+  border:2px solid #593b80;background:#170f22;color:#fff;
+  box-shadow:0 0 0 2px #0b0711;text-shadow:2px 2px #08050d;
+  padding:7px 10px;line-height:1.05;
+}
+#discovery strong{color:#ffe081;font-weight:normal}
+@media(max-width:780px){
+  .game-panel{display:flex;flex-direction:column;gap:7px}
+  #recipe-book{width:calc(176 * var(--unit));margin:0;padding:8px 10px}
+  .recipes{grid-template-columns:repeat(5,1fr);gap:4px;margin:5px 0}
+  #recipe-book .recipes button{position:relative;flex-direction:column;min-width:0;font-size:15px;gap:2px;padding:3px 0}
+  .recipes .found::after{position:absolute;right:0;top:0}
+  #game-guide{margin-top:5px;font-size:16px}
+  #discovery{width:calc(176 * var(--unit));min-inline-size:0}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #arcade{--unit:min(.47dvh,.33vw)}
+  .game-panel{display:grid;grid-template-rows:auto 1fr;padding-top:5px;gap:6px}
+  .craft-panel{grid-row:1/3}
+  #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
+  #recipe-book{width:34vw;margin:0;padding:9px}
+  .recipes{grid-template-columns:repeat(3,1fr);margin:6px 0}
+  #recipe-book .recipes button{flex-direction:column;gap:1px;min-width:0;font-size:15px;padding:2px}
+  #game-guide{display:none}
+  #discovery{grid-column:1;grid-row:2;width:34vw;min-inline-size:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  #arcade[open],#craft:enabled,#discovery.unlocked{animation:game-in .2s ease-out}
+  @keyframes game-in{from{opacity:0;translate:0 6px}}
+}
+@media(max-width:579px) and (max-height:630px){
+  #arcade{--unit:min(.53vw,.286dvh)}
+  #recipe-book{padding-block:5px}
+  #game-guide{margin-top:3px}
+}

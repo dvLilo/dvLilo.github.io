@@ -505,8 +505,10 @@ function draw(now){
   fallback.hidden=true;
   if(!paused && visible) schedule();
 }
+const arcade = find("#arcade");
+arcade.addEventListener("close", schedule);
 function schedule(){
-  if(!frame) frame=requestAnimationFrame(draw);
+  if(!frame && !arcade.open) frame=requestAnimationFrame(draw);
 }
 // The final layout only needs uploading on resize.
 const nameTexture=makeTexture(3,lettering.canvas);
