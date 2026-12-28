@@ -23,7 +23,7 @@ Open [localhost:8139](http://127.0.0.1:8139/) and press `Ctrl+C` in the terminal
 | “I build both sides of the click.” | Click or tap to reveal a live counter. |
 | Equalizer, bottom right | Play or pause the looping soundtrack. Audio starts on request. |
 | Explore | Open the navigation. Press `Esc` to close it. |
-| Portrait section below the hero | Pause or resume animation independently of the music. |
+| Play or pause icon beside the music control | Pause or resume animation independently of the music. |
 
 The portrait starts paused when the device requests reduced motion. If WebGL is unavailable, the site displays a static photograph.
 
@@ -42,7 +42,7 @@ Start with [profile.js](profile.js). Save your changes and refresh the browser.
 
 Preview a logo color without editing the default by adding `?logo=burgundy` to the page URL.
 
-For larger changes, edit [index.html](index.html) for the navigation, inline logo, and sections, [style.css](style.css) for the layout and typography, [page.js](page.js) for the About text and controls, or [portrait.js](portrait.js) for the WebGL effects.
+For larger changes, edit [index.html](index.html) for the navigation, inline logo, and sections, [style.css](style.css) for the layout and typography, [page.js](page.js) for the navigation and controls, or [portrait.js](portrait.js) for the WebGL effects.
 
 ## Replace the portrait
 

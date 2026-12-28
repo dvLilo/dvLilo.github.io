@@ -1,4 +1,5 @@
-const canvas = find("canvas");
+const canvas = find(".scene");
+const hero=find(".hero");
 const fallback = find(".stage img");
 fallback.src = profile.image;
 fallback.style.height = profile.height * 100 + "%";
@@ -8,13 +9,34 @@ const gl = canvas.getContext("webgl", {antialias:false, alpha:false});
 const button = find(".motion");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let paused = reduced.matches;
+const lettering=document.createElement("canvas").getContext("2d");
+const headingFont=getComputedStyle(find("h1"));
+const nameFont=size=>headingFont.fontWeight+" "+size+"px "+headingFont.fontFamily;
+const fontReady=document.fonts.load(nameFont(100),profile.name.toUpperCase()).catch(console.warn);
+const started=performance.now();
+let opening=true;
+let readyAt;
+let skipOpening=reduced.matches || !!location.hash;
+function finishOpening(){
+  if(!opening) return;
+  opening=false;
+  lettering.canvas.remove();
+  hero.classList.remove("opening","rendering");
+  if(!skipOpening) hero.classList.add("entered");
+}
+function skip(){
+  skipOpening=true;
+}
+window.addEventListener("scroll",skip,{once:true,passive:true});
+window.addEventListener("keydown",skip,{once:true});
+hero.addEventListener("pointerdown",skip,{once:true});
+
 function unavailable(error) {
   console.warn("Using static portrait", error);
-  canvas.hidden = button.hidden = find(".distortion").hidden = find("#study").hidden = true;
-  find('a[href="#study"]').hidden = true;
+  canvas.hidden = button.hidden = find(".distortion").hidden = true;
   fallback.hidden = false;
+  finishOpening();
 }
-async function start() {
 const VERT = `
 attribute vec2 aPos;
 varying vec2 vUv;
@@ -40,6 +62,26 @@ float turbulence(vec2 p){
          noise(p*8.64)*.075+noise(p*17.2)*.035;
 }
 `;
+const PORTRAIT_DISTORTION = `
+float portraitField(vec2 q,float t,out vec2 field,out float flow,out float fine){
+  field=q*vec2(17.,7.)+vec2(t*.45,-t);
+  flow=turbulence(field);
+  fine=turbulence(q*vec2(150.,39.)+vec2(flow*5.,-t*2.));
+  return flow-.5+(fine-.5)*.85;
+}
+vec2 portraitShift(float rough){
+  return vec2(rough*.05,rough*.48);
+}
+float shoulderLight(float rough,float l,float t,float y){
+  return .62+rough*.75+l*.46+.14*sin(t+y*10.);
+}
+float erodeShoulder(float rough,float fire){
+  return smoothstep(.72,1.12,fire+rough*.45);
+}
+vec3 shoulderInk(float fire){
+  return vec3(.024,.016,.019)+vec3(1.,.23,.21)*smoothstep(.14,.87,fire);
+}
+`;
 const FRAG = `
 precision highp float;
 varying vec2 vUv;
@@ -47,12 +89,13 @@ uniform sampler2D uImage;
 uniform sampler2D uDepth;
 uniform sampler2D uWake;
 uniform sampler2D uName;
-uniform float uNameShift;
+uniform float uNameShift, uOpening;
 uniform vec2 uMouse;
 uniform vec3 uCursor;
 uniform float uTime, uAspect, uTextureAspect, uIntensity;
 uniform vec3 uFrame;
 ${NOISE}
+${PORTRAIT_DISTORTION}
 vec2 portraitAt(vec2 p,float torso){
   // Follow the photographed shirt out to the crop, then continue its
   // outer pixels along the shoulder slope until they blend into shadow.
@@ -100,13 +143,16 @@ void main(){
   float shafts=noise(vec2(column*48.,sky.y*3.));
   light*=1.-shadow*(.29+.21*towers)+.075*(shafts-.5)*smoothstep(.35,.69,sky.y);
   vec3 bg=vec3(.016+light+.21*shear);
+  float dawn=smoothstep(.0,1.08,uOpening);
+  bg=mix(vec3(.023),bg,dawn);
   // Composite the lettering beneath the portrait, including its torn edges.
   vec2 nameUV=screen+vec2(.5,-uNameShift);
   float letters=texture2D(uName,nameUV).r;
   // Let the skyline's light carry through the type.
   float nameBand=exp(-35.*pow(abs(nameUV.y-.5),2.));
   vec3 silverType=mix(vec3(.77,.76,.75),bg,.22);
-  bg=mix(bg*(.96-.34*nameBand),silverType,letters);
+  silverType=mix(vec3(.776,.761,.737),silverType,smoothstep(.8,1.2,uOpening));
+  bg=mix(bg*(.96-.34*nameBand),silverType,letters*step(.8,uOpening));
   // Work in units of photo height so that phone and desktop use the same crop.
   vec2 size=vec2(uTextureAspect,1.)*uFrame.z;
   float fit=min(1.,uAspect*1.18);
@@ -114,10 +160,9 @@ void main(){
   vec2 uv=(centered/fit+vec2(0.,.5)-uFrame.xy-uMouse*.012)/size+vec2(.5,0.);
   float y=uv.y;
   float band=smoothstep(.23,.47,y)*(1.-smoothstep(.625,.725,y));
-  vec2 field=q*vec2(17.,7.)+vec2(t*.45,-t);
-  float flow=turbulence(field);
-  float fine=turbulence(q*vec2(150.,39.)+vec2(flow*5.,-t*2.));
-  float rough=flow-.5+(fine-.5)*.85;
+  vec2 field;
+  float flow,fine;
+  float rough=portraitField(q,t,field,flow,fine);
   float uAmount=uIntensity;
   // A small break in the distortion lets one eye show through.
   vec2 focus=(uv-vec2(.335,.427))/vec2(.18,.098);
@@ -141,7 +186,7 @@ void main(){
              *(1.-smoothstep(.736,.81,y));
   float lower=smoothstep(.75,.81,y);
   float fringe=uAmount*(hair*.20+neck*.055+chin*.38+lower*.055*neck);
-  vec2 p=uv+vec2(rough*.05,rough*.48)*(k+fringe+shoulder);
+  vec2 p=uv+portraitShift(rough)*(k+fringe+shoulder);
   p+=vec2(.028,.155)*rough*strands*smoothstep(-.04,.085,y);
   float torso=smoothstep(.64,.74,y);
   vec2 pixel=portraitAt(p,torso);
@@ -152,8 +197,8 @@ void main(){
   float fire=(rim*.62+rough*.75+l*.46+.14*sin(t+y*10.));
   float reveal=smoothstep(.72,1.12,fire+rough*.45);
   a*=1.-k*reveal;
-  float shoulderFire=.62+rough*.75+l*.46+.14*sin(t+y*10.);
-  a*=1.-shoulder*smoothstep(.72,1.12,shoulderFire+rough*.45);
+  float shoulderFire=shoulderLight(rough,l,t,y);
+  a*=1.-shoulder*erodeShoulder(rough,shoulderFire);
   // Cut narrow moving gaps through the hair.
   float gaps=1.-smoothstep(.415,.515,fine+.28*(flow-.5));
   a*=1.-smoothstep(.0,.85,strands)*gaps;
@@ -174,8 +219,16 @@ void main(){
   float throat=(1.-smoothstep(.10,.27,across))*(1.-smoothstep(.84,.93,y));
   ember+=uAmount*lower*(.31*neck+.46*throat)*trails;
   face+=vec3(1.,.13,.10)*ember;
-  face=mix(face,vec3(.024,.016,.019)+vec3(1.,.23,.21)*smoothstep(.14,.87,shoulderFire),shoulder);
+  face=mix(face,shoulderInk(shoulderFire),shoulder);
   a*=1.-fringe*smoothstep(.12,.41,rough);
+  // Build the silhouette in the same uneven vertical strands as the face.
+  if(uOpening<1.65){
+    float phase=smoothstep(.62,1.65,uOpening);
+    float edge=.48*flow+.29*fine+.23*(1.-y);
+    float formed=smoothstep(.0,.25,phase*1.35+edge-1.);
+    face=mix(vec3(.68,.085,.058),face,smoothstep(.05,.88,formed));
+    a*=formed*phase;
+  }
   // Let the light fall off below the collar rather than cutting off the photo.
   vec3 color=mix(bg,face,a);
   // Let individual vertical streaks recede at different heights.
@@ -227,11 +280,7 @@ gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
 return prog;
 }
-const prog=setupProgram(gl,FRAG);
-const U = {};
-for(const name of ["Image","Depth","Time","Mouse","Cursor","Aspect","TextureAspect","Intensity","Frame","NameShift"])
-  U[name]=gl.getUniformLocation(prog,"u"+name);
-function makeTexture(unit, source, context=gl) {
+function makeTexture(unit, source, context=gl, format=context.RGB) {
   const gl=context;
   const t = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0 + unit);
@@ -241,11 +290,16 @@ function makeTexture(unit, source, context=gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+  gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, source);
   return t;
 }
 
 // Separate mask channels let the distortion follow each lower edge.
+async function start() {
+const prog=setupProgram(gl,FRAG);
+const U = {};
+for(const name of ["Image","Depth","Time","Mouse","Cursor","Aspect","TextureAspect","Intensity","Frame","NameShift","Opening"])
+  U[name]=gl.getUniformLocation(prog,"u"+name);
 function createMark(){
   const svg=find(".mark svg");
   const surface=document.createElement("canvas");
@@ -320,12 +374,32 @@ function loadImage(src) {
   });
 }
 
-const headingFont=getComputedStyle(find("h1"));
-const nameFont=size=>headingFont.fontWeight+" "+size+"px "+headingFont.fontFamily;
-const [photo,depth]=await Promise.all([
-  loadImage(profile.image),loadImage(profile.depth),
-  document.fonts.load(nameFont(100),profile.name.toUpperCase()).catch(console.warn)
-]);
+// Draw the centered title before the images are ready, using the same
+// canvas that becomes the final WebGL lettering texture.
+lettering.canvas.className="opening-name";
+lettering.canvas.setAttribute("aria-hidden","true");
+canvas.after(lettering.canvas);
+let photo,depth;
+function prepareTitle(){
+  const scale=Math.min(devicePixelRatio,2,2000/Math.max(canvas.clientWidth,canvas.clientHeight));
+  lettering.canvas.width=canvas.clientWidth*scale;
+  lettering.canvas.height=canvas.clientHeight*scale;
+  drawName(0);
+}
+prepareTitle();
+const waitingSize=new ResizeObserver(prepareTitle);
+waitingSize.observe(canvas);
+fontReady.then(()=>{if(!photo) prepareTitle()});
+let timeout;
+try {
+  [photo,depth]=await Promise.race([
+    Promise.all([loadImage(profile.image),loadImage(profile.depth),fontReady]),
+    new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("Portrait loading timed out")),15000)})
+  ]);
+}finally{
+  clearTimeout(timeout);
+  waitingSize.disconnect();
+}
 makeTexture(0,photo);
 makeTexture(1,depth);
 gl.uniform1i(U.Image,0);
@@ -334,7 +408,6 @@ gl.uniform1f(U.TextureAspect,photo.width/photo.height);
 gl.uniform3f(U.Frame,profile.x,profile.y,profile.height);
 let time=0,last=0,frame=0,visible=true,x=0,y=0,tx=0,ty=0;
 let cursorX=0,cursorY=0,power=0,lastMove=-Infinity,tapped=false;
-const hero=find(".hero");
 // Paint a low-resolution mask of the actual path. Its alpha decays each frame.
 const wake=document.createElement("canvas").getContext("2d");
 const wakeTexture=gl.createTexture();
@@ -403,6 +476,14 @@ function draw(now){
     y+=(ty+.08*Math.cos(time*.5)-y)*ease;
     power+=((active?1:0)-power)*(1-Math.exp(-7*dt));
   }
+  if(paused || scrollY>0) skipOpening=true;
+  if(readyAt===undefined) readyAt=Math.max(started+1250,now);
+  const elapsed=opening && !skipOpening ? Math.max(0,(now-readyAt)/1000) : 2;
+  gl.uniform1f(U.Opening,elapsed);
+  if(opening && elapsed>0 && elapsed<.8){
+    const u=elapsed/.8;
+    drawName(u*u*(3-2*u));
+  }
   updateWake(now,dt);
   gl.uniform3f(U.Cursor,cursorX,cursorY,power);
   gl.uniform2f(U.Mouse,x,y);
@@ -415,6 +496,11 @@ function draw(now){
   gl.uniform1f(U.NameShift,paused ? 0 : rate*progress);
   gl.uniform1f(U.Intensity,profile.distortion);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  if(opening){
+    hero.classList.add("rendering");
+    if(elapsed>=.8 && lettering.canvas.isConnected) lettering.canvas.remove();
+    if(elapsed>=1.65) finishOpening();
+  }
   drawMark?.(time);
   fallback.hidden=true;
   if(!paused && visible) schedule();
@@ -422,29 +508,29 @@ function draw(now){
 function schedule(){
   if(!frame) frame=requestAnimationFrame(draw);
 }
-// Rasterize once per resize. The DOM heading doubles as a static fallback.
-const lettering=document.createElement("canvas").getContext("2d");
+// The final layout only needs uploading on resize.
 const nameTexture=makeTexture(3,lettering.canvas);
 gl.uniform1i(gl.getUniformLocation(prog,"uName"),3);
-function drawName(){
-  const w=lettering.canvas.width=canvas.width;
-  const h=lettering.canvas.height=canvas.height;
+function drawName(progress){
+  const {width:w,height:h}=lettering.canvas;
+  lettering.clearRect(0,0,w,h);
   const [first,...rest]=profile.name.trim().toUpperCase().split(/\s+/);
   const last=rest.join(" ");
   // Match the portrait's responsive crop, tucking the inner letters behind each cheek.
   const fit=Math.min(1,w/h*1.18);
-  const halfFace=h*fit*profile.height*(photo.width/photo.height)*.415;
-  const wordWidth=Math.min(.345*w,(.465*w-halfFace)/.95);
-  const inset=last ? halfFace-.085*wordWidth : 0;
+  const halfFace=h*fit*profile.height*(photo ? photo.width/photo.height : .56)*.415;
+  const targetWidth=Math.min(.345*w,(.465*w-halfFace)/.95);
+  const wordWidth=(1-progress)*Math.min(.29*w,.48*h)+progress*targetWidth;
+  const inset=last ? (1-progress)*wordWidth*.088+progress*(halfFace-.085*targetWidth) : 0;
   const size=Math.min(.275*h,.46*wordWidth);
   lettering.font=nameFont(size);
   lettering.letterSpacing=(size*.09)+"px";
-  lettering.fillStyle="white";
+  lettering.fillStyle=progress===1?"white":"#c6c2bc";
   const words=[first,last].filter(Boolean);
   const metrics=words.map(word=>lettering.measureText(word));
   const widths=metrics.map(m=>m.actualBoundingBoxLeft+m.actualBoundingBoxRight);
 
-  const center=w/2+h*fit*profile.x;
+  const center=w/2+h*fit*profile.x*progress;
   const baseline=(h+metrics[0].actualBoundingBoxAscent-metrics[0].actualBoundingBoxDescent)/2;
   words.forEach((word,i)=>{
     const scale=wordWidth/widths[i];
@@ -455,16 +541,22 @@ function drawName(){
     lettering.fillText(word,metrics[i].actualBoundingBoxLeft,0);
     lettering.restore();
   });
+}
+function uploadName(){
+  lettering.canvas.width=canvas.width;
+  lettering.canvas.height=canvas.height;
+  drawName(1);
   gl.activeTexture(gl.TEXTURE3);
   gl.bindTexture(gl.TEXTURE_2D,nameTexture);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,lettering.canvas);
   gl.activeTexture(gl.TEXTURE2);
+  if(lettering.canvas.isConnected) drawName(0);
 }
 function resize(){
   const scale=Math.min(devicePixelRatio,2,2000/Math.max(canvas.clientWidth,canvas.clientHeight));
   canvas.width=canvas.clientWidth*scale;
   canvas.height=canvas.clientHeight*scale;
-  drawName();
+  uploadName();
   wake.canvas.height=256;
   wake.canvas.width=Math.max(1,Math.round(256*canvas.width/canvas.height));
   origin=null;
@@ -480,7 +572,8 @@ function setPaused(value){
     resetPointer();
   }
   button.classList.toggle("paused",paused);
-  button.textContent=paused?"Play animation":"Pause animation";
+  button.title=paused?"Play animation":"Pause animation";
+  button.setAttribute("aria-label",button.title);
   schedule();
 }
 button.onclick=()=>setPaused(!paused);
@@ -493,7 +586,7 @@ function resetPointer(){
   lastMove=-Infinity;
 }
 function interact(e){
-  if(paused || e.target.closest("a,button,.distortion,header.open")) return resetPointer();
+  if(opening || paused || e.target.closest("a,button,.distortion,header.open")) return resetPointer();
   const rect=canvas.getBoundingClientRect();
   tx=(e.clientX-rect.left)/rect.width*2-1;
   ty=(e.clientY-rect.top)/rect.height*2-1;

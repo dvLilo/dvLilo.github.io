@@ -2,6 +2,8 @@
 const profile = {
   name: "Limay Ducut",
   email: "louie.ocampo27@gmail.com",
+  github: "https://github.com/dvLilo",
+  linkedin: "https://www.linkedin.com/in/dvlilo/",
   logoAccent: "graphite", // red, graphite or burgundy
   role: "Frontend developer",
   intro: "I build both sides of the click.",
