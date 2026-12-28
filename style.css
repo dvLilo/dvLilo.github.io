@@ -18,14 +18,30 @@ header{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:repea
  .mark:has(canvas) svg{opacity:0}
 }
 header nav{display:grid;grid-template-columns:repeat(3,1fr);grid-column:span 3}
-nav div{position:relative;padding-left:1.8em}
-.baybayin{position:absolute;left:0;top:0;display:grid;place-items:center;width:1em;height:.85em;font:400 1.35em/1 "Noto Sans Tagalog",sans-serif;letter-spacing:0}
-nav div:is(:hover,:focus-within) .baybayin{color:#ff665c}
+@media(min-width:900px){header nav{grid-template-columns:30% 30% 1fr}}
+header nav div{position:relative;padding-left:1.9em}
+header nav h2{
+  font:600 .82em/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;
+  text-transform:uppercase;color:#b5b1ac;margin-bottom:.8em;
+}
+.baybayin{position:absolute;left:0;top:0;display:grid;place-items:center;width:1em;height:.85em;font:400 1.65em/1 "Noto Sans Tagalog",sans-serif;letter-spacing:0;color:#eeeae8}
+/* The line starts just below the glyph and ends level with the active link. */
+header nav div::before{
+  content:"";position:absolute;left:.675em;top:1.52em;width:1px;height:0;
+  background:linear-gradient(#ff665c99,#ff665c);pointer-events:none;
+}
+header nav div:has(a:is(:hover,:focus-visible,:active)) h2{color:white}
+header nav div:has(a:is(:hover,:focus-visible,:active)) .baybayin{color:#ff665c;scale:1.12}
+header nav div:has(a:is(:hover,:focus-visible,:active))::before{height:.86em}
+header nav div:has(a+a:is(:hover,:focus-visible,:active))::before{height:2.49em}
+header nav a:is(:focus-visible,:active){color:#ff665c}
 nav a{display:flex;position:relative;width:fit-content;margin-top:.48em;overflow:clip;white-space:pre}
 nav a span{pointer-events:none;text-shadow:0 1lh currentColor}
 nav a::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right}
 nav a:is(:hover,:focus-visible)::after{transform:scaleX(1);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){
+ header nav h2,.baybayin{transition:color .24s,scale .28s ease-out}
+ header nav div::before{transition:height .3s cubic-bezier(.22,.68,.25,1)}
  nav a{transition:color .25s}
  nav a::after{transition:transform .38s cubic-bezier(.22,.68,.25,1)}
 }
@@ -117,7 +133,7 @@ i:nth-child(even){animation-delay:-.45s}i:nth-child(3){height:20px;animation-del
  .mark{width:min(23vw,15vh)}
  header nav{display:none}
  .menu{height:27vw}
- .open nav{display:grid;grid-template-columns:1fr;gap:1em;top:21%;font-size:min(6vw,3.4vh)}
+ .open nav{display:grid;grid-template-columns:1fr;gap:.85em;top:21%;font-size:min(6vw,3.4vh)}
  .caption{bottom:17%}
  .cta{left:50%;transform:translateX(-50%);bottom:6%;font-size:16px}
 }
