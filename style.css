@@ -1,7 +1,7 @@
 @font-face{font-family:"Noto Sans Tagalog";src:url("assets/NotoSansTagalog-Regular.ttf") format("truetype");font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url("assets/BarlowCondensed-Light.ttf") format("truetype");font-weight:300;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:#eeeae8;font:normal max(14px,1.05vw)/1.15 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+body{background:#000;color:#eeeae8;font:normal max(14px,1.05vw)/1.15 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
 a,button{color:inherit;cursor:pointer;font:inherit;letter-spacing:inherit;background:none;border:none;text-decoration:none}
 a:hover,button:hover{color:#ff665c}
 .hero{position:relative;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
@@ -89,19 +89,33 @@ i:nth-child(even){animation-delay:-.45s}i:nth-child(3){height:20px;animation-del
 .music.paused i:nth-child(3){height:16px}
 .music i{width:2px}
 @media(prefers-reduced-motion:reduce){.music i{animation:none}}
-.info{position:relative;isolation:isolate;overflow:clip;background:#050505;padding-block:28svh}
+main{
+  --process-height:max(100svh,350px);
+  --spacing:28svh;
+}
+.info{position:relative;isolation:isolate;overflow:clip;background:#fff;color:#111;padding-block:var(--spacing)}
+/* Hold the last viewport of the section while the ink and footer pass over it. */
+.pinned .info{
+  position:sticky;
+  top:calc(100dvh - var(--process-height) - 2 * var(--spacing));
+}
+.ink-front{inset:auto 0 0;height:100dvh;pointer-events:none;z-index:1}
+/* Start ink 15dvh before the flight ends, with a 50dvh lead over the footer. */
+main.pinned::after{content:"";display:block;height:185dvh;pointer-events:none}
+main.pinned + footer{margin-top:-100dvh}
 #process{
-  min-height:max(100svh,350px);display:grid;place-items:center;align-content:center;
+  min-height:var(--process-height);display:grid;place-items:center;align-content:center;
   gap:clamp(12px,2vw,32px);padding:50px 4vw 8svh;
 }
 .flight,.plane{position:absolute;pointer-events:none;z-index:-2}
 .flight{inset:0;width:100%;height:100%;fill:none;stroke:#817f7c;stroke-width:1.4;stroke-dasharray:5 9;stroke-linecap:round}
 .flight path{vector-effect:non-scaling-stroke}
-.plane{width:clamp(40px,5.6vw,92px);translate:-50% -50%;color:#e4dfd9}
-.eyes{width:clamp(88px,10vw,160px);color:#edeae4;touch-action:manipulation}
-.eyes svg{display:block;fill:currentColor}
+.plane{width:clamp(40px,5.6vw,92px);translate:-50% -50%;color:inherit}
+.eyes{width:clamp(88px,10vw,160px);color:inherit;touch-action:manipulation}
+.eyes svg{display:block;fill:#fff}
+.eye>ellipse{stroke:currentColor;stroke-width:4}
 .pupil ellipse{fill:#090909}
-.wink{visibility:hidden;fill:none;stroke:#edeae4;stroke-width:5;stroke-linecap:round}
+.wink{visibility:hidden;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
 .eyes.winking .eye:nth-child(2){visibility:hidden}
 .eyes.winking .wink{visibility:visible}
 @media(prefers-reduced-motion:no-preference){
@@ -109,7 +123,7 @@ i:nth-child(even){animation-delay:-.45s}i:nth-child(3){height:20px;animation-del
 }
 #coming-soon{
   font:300 clamp(36px,8vw,160px)/1 "Barlow Condensed",sans-serif;
-  text-transform:uppercase;letter-spacing:.035em;color:#c6c2bc;text-align:center;
+  text-transform:uppercase;letter-spacing:.035em;text-align:center;
 }
 #coming-soon span{position:relative;display:inline-block}
 #coming-soon svg{position:absolute;top:100%;left:-5%;width:110%}
@@ -169,7 +183,7 @@ i:nth-child(even){animation-delay:-.45s}i:nth-child(3){height:20px;animation-del
 footer{
   position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100dvh;
   padding:clamp(16px,5vh,80px) 3vw;display:grid;grid-template-rows:auto 1fr auto;
-  background:#000;
+  background:transparent;
 }
 .footer-top{
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
@@ -268,7 +282,7 @@ img.footer-portrait{
 
 .scribble{
   position:absolute;top:-50px;left:-50px;z-index:-1;overflow:visible;
-  pointer-events:none;fill:none;stroke:#e1dcd4;stroke-width:2.1;
+  pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.1;
   stroke-linecap:round;stroke-linejoin:round;opacity:0;
 }
 .scribble .thread{stroke-width:1.45}
@@ -276,5 +290,5 @@ img.footer-portrait{
   .scribble{transition:opacity .2s}
   .scribble.following{opacity:.87}
   .info:has(#coming-soon:hover) .scribble.following{opacity:.38}
-  .info:has(.following) #coming-soon{text-shadow:0 0 3px #080808,0 0 7px #080808}
+  .info:has(.following) #coming-soon{text-shadow:0 0 3px #fff,0 0 7px #fff}
 }

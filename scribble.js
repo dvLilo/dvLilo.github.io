@@ -69,7 +69,104 @@ function setupScribble(section) {
 
 setupScribble(find(".info"));
 
+// Seed the texture so the spread stays consistent when scrolling back.
+function inkNoise() {
+  const tile = new Float32Array(512 * 512);
+  let seed = 37;
+  const smooth = t => t*t*(3-2*t);
+  for (let size = 128; size >= 4; size /= 2) {
+    const count = 512 / size;
+    const grid = Float32Array.from({length: count*count}, () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return (seed / 2147483648 - 1) * size ** .75;
+    });
+    for (let y = 0; y < 512; y++) {
+      const row = Math.floor(y/size)*count;
+      const next = (row+count) % grid.length;
+      const v = smooth(y%size/size);
+      for (let x = 0; x < 512; x++) {
+        const a = Math.floor(x/size), b = (a+1)%count;
+        const u = smooth(x%size/size);
+        tile[y*512+x] += (1-v)*((1-u)*grid[row+a]+u*grid[row+b])
+                         + v*((1-u)*grid[next+a]+u*grid[next+b]);
+      }
+    }
+  }
+  return tile;
+}
+
+// Assign each pixel a fixed point in the scroll when ink reaches it.
+// Nearby dips in the field fill independently, then join into larger pools.
+function inkArrival(width, height) {
+  const noise = inkNoise();
+  const sample = (x,y) => noise[((y & 511) << 9) + (x & 511)];
+  const arrival = new Float32Array(width*height);
+  const scale = 860/height;
+  let first = 0;
+  for (let y = 0; y < height; y++) {
+    const rise = 1-y/height;
+    const v = y*scale;
+    for (let x = 0; x < width; x++) {
+      const u = x*scale;
+      const warp = sample(u*.58+170, v*.58);
+      const grain = sample(u+warp*.7, v+warp*.45);
+      const pools = sample(u*.43, v*.43+210);
+      const spread = .006*grain + .007*pools + .0016*sample(u*3,v*3);
+      // Keep a solid black area behind the incoming footer.
+      const time = Math.min(rise*.91 + .16 + spread, rise*.91+.39+.001*grain);
+      arrival[y*width+x] = time;
+      first = Math.min(first, time);
+    }
+  }
+  // Ease the earliest pools in from a completely clean page.
+  for (let i = 0; i < arrival.length; i++) {
+    if (arrival[i] < .48) {
+      const t = (.48-arrival[i])/(.48-first);
+      const time = .01 + .47*(1-t)/(1-first*t/.47);
+      // Let ink reach the lower-left end of the flight path a little later.
+      const x = (i%width)/width, rise = 1-Math.floor(i/width)/height;
+      const delay = Math.max(0, 1 - 6*x*x - 7*rise*rise);
+      arrival[i] = time + .23*delay*(1-time/.48);
+    }
+  }
+  return arrival;
+}
+
+function setupTransition(surface) {
+  const ctx = surface.getContext("2d");
+  const footer = find("#contact");
+  let image, arrival, lastProgress;
+  return () => {
+    const rect = surface.getBoundingClientRect();
+    const progress = (rect.bottom-footer.getBoundingClientRect().top)/rect.height + .5;
+    // Prepare the field during the last part of the flight.
+    if (progress < -.45 && !image) return;
+    const scale = Math.min(devicePixelRatio, 1440/rect.width, 960/rect.height);
+    const width = Math.round(rect.width*scale), height = Math.round(rect.height*scale);
+    if (!image || surface.width !== width || surface.height !== height) {
+      surface.width = width;
+      surface.height = height;
+      image = ctx.createImageData(width, height);
+      arrival = inkArrival(width, height);
+    } else if (lastProgress === progress) return;
+    if (progress <= 0) {
+      if (lastProgress > 0) ctx.clearRect(0,0,width,height);
+      lastProgress = 0;
+      return;
+    }
+    lastProgress = progress;
+    for (let i = 0; i < arrival.length; i++) {
+      image.data[i*4+3] = 128 + (progress-arrival[i])*24000;
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+}
+
 function setupSketch(section) {
+  const main = section.parentElement;
+  const hero = section.previousElementSibling;
+  const front = find(".ink-front");
+  const drawTransition = setupTransition(front);
   const path = section.querySelector(".flight path");
   const plane = section.querySelector(".plane");
   const eyes = section.querySelector(".eyes");
@@ -79,14 +176,17 @@ function setupSketch(section) {
 
   function paint() {
     frame = null;
-    const rect = section.getBoundingClientRect();
     const moving = motionAllowed.matches && !paused;
-    // Keep the plane near the viewport as the section passes through it.
-    const progress = moving ? (innerHeight/2 - rect.top)/rect.height : .35;
-    const distance = length * Math.max(.04, Math.min(.99, progress));
+    main.classList.toggle("pinned", moving);
+    front.hidden = !moving;
+    const rect = section.getBoundingClientRect();
+    // The hero's bottom tracks the section's original position even while pinned.
+    const flight = moving ? innerHeight/2 - hero.getBoundingClientRect().bottom : .35*rect.height;
+    if (moving) drawTransition();
+    const distance = length * Math.max(.04, Math.min(1, flight/rect.height));
     const point = path.getPointAtLength(distance);
-    const ahead = path.getPointAtLength(distance + 1);
-    const heading = Math.atan2((ahead.y-point.y)*rect.height, (ahead.x-point.x)*rect.width);
+    const previous = path.getPointAtLength(distance - 1);
+    const heading = Math.atan2((point.y-previous.y)*rect.height, (point.x-previous.x)*rect.width);
     plane.style.left = point.x/10 + "%";
     plane.style.top = point.y/10 + "%";
     plane.style.rotate = heading + "rad";
@@ -105,10 +205,10 @@ function setupSketch(section) {
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
       window.addEventListener("scroll", schedule, {passive:true});
-      schedule();
     } else {
       window.removeEventListener("scroll", schedule);
     }
+    schedule();
   }).observe(section);
   window.addEventListener("resize", schedule);
   motionAllowed.addEventListener("change", schedule);
