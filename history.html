@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salaysay — Limay Ducut</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="history.css">
+<script defer src="history.js"></script>
+</head>
+<body>
+<header>
+  <a href="./" class="brand"><img src="favicon.svg" alt="">Limay Ducut</a>
+  <button id="map" hidden>Journey map ↗</button>
+  <a href="./" id="home">Portfolio ↗</a>
+</header>
+<main>
+  <section id="cover" aria-labelledby="title">
+    <div class="title">
+      <p class="label">Salaysay &nbsp; / &nbsp; A personal history</p>
+      <h1 id="title">How I got <em>here.</em></h1>
+    </div>
+    <div id="atlas">
+      <svg id="orbits" aria-hidden="true"><path id="route"/></svg>
+      <div class="snapshot"><img src="assets/footer-color.jpg" alt="Limay Ducut"></div>
+      <svg id="plane" aria-hidden="true" viewBox="-36 -32 72 64" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M-30 -26 32 -1 -29 25 -20 3Z"/>
+        <path d="M-29 -25 -12 -3 32 -1 -20 3 -12 13 -12 -3Z" fill="currentColor"/>
+        <path d="M-28 24 -12 8"/>
+      </svg>
+    </div>
+    <div class="start"><p>From my first line of CSS in high school<br>to the work I do today.</p>
+      <button id="go">Go <span>→</span></button>
+    </div>
+  </section>
+  <!-- Draft chapter copy. Each section supplies its own map label and menu entry. -->
+  <div id="story" hidden tabindex="0" role="region" aria-label="My history, scroll horizontally">
+    <section class="school" data-title="High school">
+      <article>
+        <p class="label">01 / High school</p>
+        <h2>It started<br>with <em>CSS.</em></h2>
+        <p>I learned CSS in high school. A few words in a file could change the whole page. I wanted to know what else I could change.</p>
+      </article>
+      <figure class="desktop">
+        <div class="monitor">
+          <div class="screen">
+            <div class="window">
+              <div>style.css<span>− &nbsp; □ &nbsp; ×</span></div>
+              <code>body {<br>&nbsp; color: <button id="color">tomato</button>;<br>}</code>
+              <strong>Hello, world!</strong>
+            </div>
+          </div>
+          <div class="vents"></div>
+        </div>
+        <figcaption>Try clicking the color in the code <span>↗</span></figcaption>
+      </figure>
+      <aside class="paper">
+        <span>01 &nbsp; / &nbsp; style.css</span>
+        <p>Change one thing.<br>Refresh.<br><em>Do it again.</em></p>
+        <svg viewBox="0 0 200 50" aria-hidden="true"><path d="M5 32Q78 10 175 20T12 40Q116 24 192 33"/></svg>
+      </aside>
+    </section>
+    <section class="click" data-title="Interaction">
+      <article>
+        <p class="label">02 / Interaction</p>
+        <h2>What if it<br><em>moved?</em></h2>
+        <p>Color and type were a start. Then I got curious about that split second between pressing a button and seeing something happen.</p>
+      </article>
+      <figure class="experiment">
+        <button id="push" aria-label="Try the animated button">Click<span>.</span></button>
+        <figcaption>Experiment 02 &nbsp; / &nbsp; A little feedback</figcaption>
+      </figure>
+      <div class="strip" aria-hidden="true">hover &nbsp; focus &nbsp; click &nbsp; repeat &nbsp; hover &nbsp; focus &nbsp; click &nbsp; repeat</div>
+    </section>
+    <section class="logic" data-title="Behind the click">
+      <figure class="diagram">
+        <svg viewBox="0 0 500 440" aria-hidden="true">
+          <g fill="none" stroke="currentColor">
+            <ellipse cx="250" cy="220" rx="218" ry="94" transform="rotate(42 250 220)"/>
+            <ellipse cx="250" cy="220" rx="218" ry="94" transform="rotate(-42 250 220)"/>
+            <circle cx="250" cy="220" r="194" stroke-dasharray="2 6"/>
+            <path id="cycle" d="M64 220C64 18 436 422 436 220S64 422 64 220Z"/>
+          </g>
+          <circle r="9" fill="#ff6048"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#cycle"/></animateMotion></circle>
+          <text x="250" y="244" text-anchor="middle" fill="currentColor">{ }</text>
+        </svg>
+        <figcaption>Request &nbsp; → &nbsp; Response</figcaption>
+      </figure>
+      <article>
+        <p class="label">03 / Behind the click</p>
+        <h2>Where does<br>the <em>data go?</em></h2>
+        <p>I like following a click all the way through. What gets sent? What happens on the server? What should the person on the other side see if it fails?</p>
+      </article>
+      <aside class="snippet"><p>01 &nbsp; <b>await</b> save( )</p><p>02 &nbsp; <b>return</b> “Saved!”</p></aside>
+    </section>
+    <section class="now" data-title="Today">
+      <figure class="photo">
+        <img src="assets/footer-color.jpg" alt="Limay in a blue jacket against a city skyline">
+        <figcaption>Limay Ducut &nbsp; / &nbsp; Frontend developer</figcaption>
+      </figure>
+      <article>
+        <p class="label">04 / Today</p>
+        <h2>I build<br>both sides<br>of the <em>click.</em></h2>
+        <p>Frontend is where I spend most of my time. I still enjoy figuring out the logic behind it, too.</p>
+        <a href="./#contact">Get in touch ↗</a>
+      </article>
+    </section>
+  </div>
+</main>
+<div id="guide" hidden aria-hidden="true">
+  <svg><path/></svg>
+  <span>Scroll to travel</span>
+</div>
+<nav hidden aria-label="Timeline">
+  <div class="track"><i></i></div>
+  <button id="prev" aria-label="Scroll backward">←</button>
+  <button id="index" aria-haspopup="dialog"><span></span> <b>+</b></button>
+  <button id="next" aria-label="Next chapter">→</button>
+</nav>
+<dialog aria-labelledby="contents">
+  <div><h2 id="contents">Chapters</h2><button id="close" aria-label="Close">×</button></div>
+  <div id="chapters"></div>
+</dialog>
+</body>
+</html>
