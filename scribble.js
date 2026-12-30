@@ -162,9 +162,47 @@ function setupTransition(surface) {
   };
 }
 
+function setupBioLetters(paragraph) {
+  for (const sentence of paragraph.children) {
+    const walker = document.createTreeWalker(sentence, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const count = sentence.textContent.replace(/\s/g, "").length;
+    let index = 0;
+
+    // Split only the visible text. Keep the original labels and buttons
+    // intact for screen readers and keyboard navigation.
+    for (const node of nodes) {
+      const original = document.createElement("span");
+      original.className = "bio-original";
+      original.textContent = node.data;
+      const visual = document.createElement("span");
+      visual.setAttribute("aria-hidden", "true");
+      for (const part of node.data.split(/(\s+)/)) {
+        if (!part.trim()) {
+          visual.append(part);
+          continue;
+        }
+        const word = document.createElement("span");
+        word.className = "bio-word";
+        for (const character of part) {
+          const letter = document.createElement("span");
+          letter.textContent = character;
+          letter.style.setProperty("--delay", (index++ / count * 15).toFixed(2) + "%");
+          word.append(letter);
+        }
+        visual.append(word);
+      }
+      node.replaceWith(original, visual);
+    }
+  }
+}
+
+setupBioLetters(find(".bio p"));
+
 function setupSketch(section) {
   const main = section.parentElement;
-  const hero = section.previousElementSibling;
+  const introSection = section.previousElementSibling;
   const front = find(".ink-front");
   const drawTransition = setupTransition(front);
   const path = section.querySelector(".flight path");
@@ -180,12 +218,13 @@ function setupSketch(section) {
     main.classList.toggle("pinned", moving);
     front.hidden = !moving;
     const rect = section.getBoundingClientRect();
-    // The hero's bottom tracks the section's original position even while pinned.
-    const flight = moving ? innerHeight/2 - hero.getBoundingClientRect().bottom : .35*rect.height;
+    // The introduction's bottom tracks the section's original position even while pinned.
+    const flight = moving ? innerHeight/2 - introSection.getBoundingClientRect().bottom : .35*rect.height;
     if (moving) drawTransition();
-    const distance = length * Math.max(.04, Math.min(1, flight/rect.height));
+    const distance = length * Math.max(0, Math.min(1, flight/rect.height));
+    plane.style.opacity = Math.min(1, distance/40);
     const point = path.getPointAtLength(distance);
-    const previous = path.getPointAtLength(distance - 1);
+    const previous = path.getPointAtLength(Math.max(0, distance - 1));
     const heading = Math.atan2((point.y-previous.y)*rect.height, (point.x-previous.x)*rect.width);
     plane.style.left = point.x/10 + "%";
     plane.style.top = point.y/10 + "%";

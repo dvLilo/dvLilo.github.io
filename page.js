@@ -261,3 +261,68 @@ function setupFooterEntrance(footer) {
   schedule();
 }
 setupFooterEntrance(find("#contact"));
+
+// Smooth vertical wheel input while keeping continuous gestures responsive.
+function setupWheelScroll() {
+  let frame = null, position, target, lastTime;
+  let previousTime = -Infinity, rapidEvents = 0, velocity = 0;
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = null;
+    previousTime = -Infinity;
+    rapidEvents = 0;
+  }
+
+  function glide(now) {
+    const elapsed = Math.max(0, Math.min(50, now - lastTime));
+    lastTime = now;
+    // A critically damped spring softens the start of each notch and
+    // carries velocity through repeated ticks without overshooting.
+    const rate = rapidEvents >= 2 ? .048 : .016;
+    const offset = position - target;
+    const impulse = velocity + rate * offset;
+    const decay = Math.exp(-rate * elapsed);
+    position = target + (offset + impulse * elapsed) * decay;
+    velocity = (velocity - rate * impulse * elapsed) * decay;
+    if (Math.abs(target - position) < .5 || (position - target) * offset < 0) position = target;
+    window.scrollTo({top:position, behavior:"instant"});
+    frame = position === target ? null : requestAnimationFrame(glide);
+  }
+
+  window.addEventListener("wheel", event => {
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || !motionAllowed.matches || find(".motion").classList.contains("paused")) {
+      stop();
+      return;
+    }
+
+    const mode = event.deltaMode;
+    const delta = event.deltaY;
+    if (!delta || Math.abs(event.deltaX) >= Math.abs(delta)) return stop();
+
+    // A wheel can report small or fractional pixels too. Shorten the
+    // response only for a sustained stream of closely spaced small deltas.
+    const gap = event.timeStamp - previousTime;
+    previousTime = event.timeStamp;
+    rapidEvents = mode === 0 && gap < 26 && Math.abs(delta) < 50 ? rapidEvents + 1 : 0;
+
+    const distance = delta * (mode === 1 ? 18 : mode === 2 ? innerHeight : 1);
+    const limit = document.scrollingElement.scrollHeight - innerHeight;
+    if (frame === null || (target - position) * distance < 0) {
+      position = target = scrollY;
+      velocity = 0;
+      lastTime = performance.now();
+    }
+    target = Math.max(0, Math.min(limit, target + distance));
+    if (target === position) return stop();
+    event.preventDefault();
+    if (frame === null) frame = requestAnimationFrame(glide);
+  }, {passive:false});
+
+  for (const type of ["pointerdown", "touchstart", "keydown", "resize", "hashchange"]) {
+    window.addEventListener(type, stop, {passive:true});
+  }
+  motionAllowed.addEventListener("change", stop);
+}
+setupWheelScroll();

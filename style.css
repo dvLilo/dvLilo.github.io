@@ -292,3 +292,53 @@ img.footer-portrait{
   .info:has(#coming-soon:hover) .scribble.following{opacity:.38}
   .info:has(.following) #coming-soon{text-shadow:0 0 3px #fff,0 0 7px #fff}
 }
+
+/* Interactive introduction */
+.bio{position:relative;display:grid;place-items:center;min-height:100svh;padding:clamp(150px,13vw,240px) 4vw;background:white;color:#151514;text-align:center}
+.bio p{font-size:clamp(18px,2.05vw,38px);line-height:1.48;letter-spacing:-.035em;text-wrap:balance;color:#555350}
+.bio p > span:first-child{
+  font-size:clamp(32px,4.5vw,88px);line-height:1.06;letter-spacing:-.063em;
+  max-width:11em;margin:0 auto .55em;color:#171716;
+}
+.bio p > span{display:block}
+.bio .term{white-space:nowrap}
+.bio p :is(button,a){
+  font:inherit;letter-spacing:inherit;white-space:nowrap;
+  color:#bc4537;position:relative;
+}
+.bio p :is(button,a)::after{
+  content:"";position:absolute;inset:auto 0 .08em;height:1px;background:currentColor;transform-origin:left;
+}
+.bio-original{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+.bio-word{white-space:nowrap}
+.bio-word > span{display:inline-block;pointer-events:none}
+.bio p :is(button,a) span{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .bio p{view-timeline-name:--bio}
+    .bio p > span{--start:0%}
+    .bio p > span:nth-child(2){--start:11%}
+    .bio p > span:nth-child(3){--start:21%}
+    .bio:not(:focus-within) .bio-word > span,
+    .bio:not(:focus-within) p :is(button,a)::after{
+      --begin:calc(4% + var(--start) + var(--delay));
+      animation:bio-rise auto cubic-bezier(.22,.65,.32,1) both;
+      animation-timeline:--bio;
+      animation-range:cover var(--begin) cover calc(var(--begin) + 12%);
+    }
+    .bio:not(:focus-within) p :is(button,a)::after{
+      --delay:15%;
+      animation-name:bio-underline;
+    }
+    body:has(.motion.paused) .bio .bio-word > span,
+    body:has(.motion.paused) .bio p :is(button,a)::after{animation:none}
+  }
+}
+@keyframes bio-rise{from{opacity:0;translate:0 1.1em}to{opacity:1;translate:0 0}}
+@keyframes bio-underline{from{scale:0 1}to{scale:1 1}}
+.bio p :is(button,a):focus-visible{outline:2px dotted currentColor;outline-offset:5px}
+@media(max-width:540px){
+  .bio{padding-inline:5vw}
+  .bio p > span:first-child{font-size:8.3vw;margin-bottom:.8em}
+  .bio p > span:last-child{margin-top:.55em}
+}

@@ -1,0 +1,86 @@
+.bio{isolation:isolate;overflow:clip}
+.bio.playing{padding:0;min-height:100svh}
+.bio.playing p{position:absolute;width:92%;top:50%;left:4%;translate:0 -50%;visibility:hidden}
+.bio.playing .bio-word > span,.bio.playing p :is(button,a)::after{animation:none}
+.bio-stage,.playfield,.factory{width:100%;min-height:100svh}
+.bio-stage [hidden]{display:none}
+.bio-stage{position:relative}
+.bio-actions button{
+  background:white;color:#171717;
+  padding:.8em 1.3em;border:1px solid currentColor;border-radius:3em;font-size:16px
+}
+.bio-actions{position:absolute;right:4vw;top:clamp(12px,4svh,50px);z-index:3;display:flex;gap:10px}
+.bio-stage button:focus-visible{outline:3px dashed currentColor;outline-offset:4px}
+.bio-actions button:hover{color:white;background:#171717}
+.playfield{position:relative;user-select:none}
+.falling{position:absolute;inset:0 auto auto 0;cursor:grab;touch-action:none;will-change:transform;white-space:pre}
+.falling:active{cursor:grabbing}
+.falling::after{content:"";position:absolute;inset:-4px}
+.falling:hover{color:#e04431!important}
+@media(max-width:600px){
+  .bio.playing p{width:90%;left:5%}
+}
+@media(max-height:650px){
+  .bio-actions{top:10px}
+  .bio-actions button{padding:.62em 1em}
+}
+
+.factory{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:clamp(76px,10svh,140px) 0 clamp(30px,6svh,90px);
+  gap:clamp(22px,4svh,70px);
+  background:#fffaf0 radial-gradient(#27170619 1px,transparent 1px) center/21px 21px;
+  color:#191916
+}
+.factory h2{font:500 clamp(38px,min(7vw,9vh),138px)/1 Arial,sans-serif;letter-spacing:-.07em}
+.factory em{font-family:Georgia,serif;color:#bc4537}
+.dispatch{font:clamp(13px,1.2vw,19px)/1.4 monospace;letter-spacing:-.03em;margin-top:1em}
+.machine{display:block;width:min(94%,118svh,1560px);overflow:visible}
+.dispatch-tools{display:flex;gap:12px;align-items:center}
+.dispatch-tools button{
+  font-size:clamp(14px,1.2vw,21px);padding:.9em 1.45em;border-radius:3em;
+  border:1.5px solid #191916;color:#191916;background:#fffdf6
+}
+.dispatch-tools .dispatch-click{background:#191916;color:white}
+.dispatch-tools button:enabled:hover{background:#ff6956;color:#191916}
+.dispatch-tools button:disabled{cursor:default;opacity:.6}
+.factory .receipt{transform:translateY(96px)}
+.factory .ding,.factory .packet{opacity:0}
+.factory.delivered .receipt,.factory.delivered .ding{transform:translateY(0);opacity:1}
+.factory.running .packet{opacity:1}
+.factory .switch{transform:rotate(-28deg)}
+.factory.lower .switch{transform:rotate(28deg)}
+.factory.lower .lens,.factory:not(.lower) .press{stroke-width:4.5}
+.factory .rotor,.factory .blinks,.factory .operator{transform-box:fill-box;transform-origin:center}
+.factory .lamp{fill:#e0dcd1}
+.factory.delivered .lamp{fill:#ff6956}
+.bio.zooming p{visibility:visible;pointer-events:none}
+.zooming .factory{pointer-events:none}
+.zooming .bio-actions{opacity:0;pointer-events:none}
+.letter-ring{
+  position:absolute;translate:-50% -50%;border-radius:50%;
+  pointer-events:none;z-index:2
+}
+@media(prefers-reduced-motion:no-preference){
+  .factory .receipt,.factory .switch{transition:transform .32s cubic-bezier(.25,1.5,.45,1)}
+  .factory.running .rotor{animation:turn-gear 2s linear infinite}
+  .factory.running .reverse{animation-direction:reverse;animation-duration:1.3s}
+  .factory.running .belt,.factory.delivered .return-flow{animation:convey .55s linear infinite}
+  .factory .blinks{animation:blink-worker 3.1s infinite}
+  .factory.running .operator{animation:work .45s ease-in-out infinite alternate}
+  .factory.delivered .ding{animation:flash-lines .5s ease-out both}
+  body:has(.motion.paused) .factory *{animation:none;transition:none}
+}
+@keyframes turn-gear{to{transform:rotate(360deg)}}
+@keyframes convey{to{stroke-dashoffset:-28}}
+@keyframes blink-worker{0%,92%,100%{scale:1}96%{scale:1 .1}}
+@keyframes work{to{transform:translateY(-6px) rotate(3deg)}}
+@keyframes flash-lines{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@media(max-width:600px){
+  .factory{gap:6svh}
+  .factory h2{font-size:11vw}
+  .machine{width:98%}
+  .dispatch-tools{gap:8px}
+  .dispatch-tools button{padding:.85em 1.1em}
+  .dispatch{min-height:2.8em;max-width:90vw;margin-inline:auto}
+}
