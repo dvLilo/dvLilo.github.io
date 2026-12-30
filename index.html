@@ -7,8 +7,8 @@
 <link rel="icon" href="favicon.ico?v=transparent1" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg?v=transparent1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=transparent1" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=play2">
-<link rel="stylesheet" href="game.css?v=bench2">
+<link rel="stylesheet" href="style.css?v=valley2">
+<link rel="stylesheet" href="game.css?v=weather2">
 <script defer src="profile.js?v=footer2"></script>
 <script defer src="page.js?v=wheel2"></script>
 <script defer src="portrait.js?v=soon1"></script>
@@ -61,20 +61,44 @@
     </button>
     <span class="feedback" role="status"></span>
   </div>
-  <button class="cta" type="button" aria-haspopup="dialog" aria-controls="arcade">
-    <svg width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-      <path fill="#6b3927" d="M1 6 12 1l11 5v13l-11 5-11-5Z"/>
-      <path fill="#d99a54" d="M2 8l9 4v10l-9-4Z"/>
-      <path fill="#a26139" d="M13 12l9-4v10l-9 4Z"/>
-      <path fill="#f5bf77" d="M1 6 12 1l11 5-11 5Z"/>
-      <path fill="#96502c" d="M4 6 12 2l8 4-8 4Z"/>
-      <path stroke="#ffda96" d="m7 5 8 4M9 3l8 4M7 7l8-4M9 9l8-4"/>
-      <path fill="#512d21" d="M3 9h2v10H3Zm6 3h2v9H9Zm5 0h2v8h-2Zm6-3h2v9h-2Z"/>
-      <path fill="#f3d493" d="M6 13h1v6H6Zm11 0h1v5h-1Z"/>
-      <path fill="#dce4e6" d="M4 11h5v2H4Zm12 1h3v3h-3Z"/>
+  <aside class="craft-promo" aria-label="Crafting game">
+    <svg class="valley" viewBox="-9 -3 138 78" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+      <defs>
+        <clipPath id="cloud-window">
+          <path d="M0 0H120V14H111V19H108V24H106V31H104V25H94V31H91V37H82V42H41V38H29V30H19V36H13V29H11V22H8V14H0Z"/>
+        </clipPath>
+        <linearGradient id="overcast" x2="0" y2="1">
+          <stop stop-color="#141d36"/><stop offset=".53" stop-color="#536889"/>
+          <stop offset=".78" stop-color="#263e60" stop-opacity=".32"/>
+          <stop offset="1" stop-color="#162641" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="drizzle" width="31" height="27" patternUnits="userSpaceOnUse" fill="#c1e5ff">
+          <path d="M1 4h1v3H1zM9 15h1v4H9zM16 9h1v2h-1zM24 22h1v3h-1zM29 2h1v4h-1z"/>
+        </pattern>
+        <pattern id="flakes" width="39" height="32" patternUnits="userSpaceOnUse" fill="#fff">
+          <path d="M1 6h2v2H1zM12 20h1v1h-1zM16 2h1v1h-1zM25 12h2v2h-2zM32 26h2v2h-2zM7 30h1v1H7z"/>
+        </pattern>
+      </defs>
+      <g class="clouds" clip-path="url(#cloud-window)">
+        <path fill="url(#overcast)" d="M0 0h120v55H0z"/>
+        <g class="cloud-bank">
+          <path fill="#8596b0" d="M-20 22H2v-3h10v-3h14v4h8v2h8v4h-62zM55 19h11v-3h12v-3h14v4h13v4h17v3H55z"/>
+          <path fill="#637393" d="M-20 22H2v2h19v-2h13v2h8v2h-62zM55 21h27v-2h15v2h25v3H55z"/>
+          <path fill="#abbcd0" d="M27 28h13v-2h9v-3h17v3h9v2h9v2H27z"/>
+        </g>
+      </g>
+      <g class="rain"><rect x="0" y="-27" width="120" height="75" fill="url(#drizzle)"/></g>
+      <g class="snow">
+        <rect x="-10" y="-32" width="140" height="82" fill="url(#flakes)"/>
+        <rect x="-12" y="-64" width="144" height="112" fill="url(#flakes)" opacity=".56"/>
+      </g>
+      <path class="frost" fill="#edfaff" d="M-6 38H4v2H-6zM0 34h19v2H0zM19 38h12v2H19zM31 42h10v2H31zM82 41h14v2H82zM96 36h9v2h-9zM105 32h15v2h-15zM116 35h10v2h-10z"/>
     </svg>
-    Craft with me
-  </button>
+    <span>5 recipes. 5 facts.</span>
+    <button class="cta" type="button" aria-haspopup="dialog" aria-controls="arcade">
+      Craft with me
+    </button>
+  </aside>
   <label class="distortion" title="Portrait distortion">
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
       <path d="M2 7Q7 3 12 7T22 7M2 12Q7 8 12 12T22 12M2 17Q7 13 12 17T22 17"/>

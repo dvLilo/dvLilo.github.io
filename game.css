@@ -1,5 +1,75 @@
 @font-face{font-family:"Jersey 10";src:url("assets/Jersey10-Regular.ttf") format("truetype");font-display:swap}
-.cta{display:inline-flex;align-items:center;gap:.65em;white-space:nowrap}
+.craft-promo{
+  position:absolute;left:2.2%;bottom:12%;width:clamp(230px,18vw,340px);aspect-ratio:5/3;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:.5em 0 .42em;isolation:isolate;
+  font:normal clamp(23px,1.8vw,34px)/1 "Jersey 10",monospace;
+}
+/* The same silhouette clips the sky, precipitation and snow on the ledges. */
+.craft-promo .valley{
+  --landscape:url("assets/craft-valley.svg?v=4");
+  --cycle:64s;
+  position:absolute;top:-4.17%;left:-7.5%;width:115%;height:108.34%;
+  z-index:-1;pointer-events:none;
+  background:var(--landscape) center/100% 100% no-repeat;
+  mask:var(--landscape) center/100% 100% no-repeat;
+}
+.valley > g,.valley .frost{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .valley .clouds{animation:cloud-cover var(--cycle) infinite}
+  .valley .cloud-bank{animation:cloud-drift var(--cycle) linear infinite}
+  .valley .rain{animation:rainfall var(--cycle) infinite}
+  .valley .rain rect{animation:drop .48s steps(14) infinite}
+  .valley .snow{animation:snowfall var(--cycle) infinite}
+  .valley .snow rect{animation:flurry 3s linear infinite}
+  .valley .snow rect+rect{animation:flurry 5s linear -2s infinite}
+  .valley .frost{animation:accumulate var(--cycle) infinite}
+  .hero:has(.motion.paused) .valley *,
+  html:has(#arcade[open]) .valley *{animation-play-state:paused}
+}
+@keyframes cloud-cover{
+  0%,9%,97%,100%{opacity:0}
+  25%{opacity:.65}
+  36%,56%{opacity:1}
+  70%,81%{opacity:.83}
+}
+@keyframes cloud-drift{from{transform:translateX(-20px)}to{transform:translateX(24px)}}
+@keyframes rainfall{0%,27%,60%,100%{opacity:0}36%,51%{opacity:.85}}
+@keyframes drop{to{transform:translateY(27px)}}
+@keyframes snowfall{0%,55%,88%,100%{opacity:0}65%,79%{opacity:1}}
+@keyframes flurry{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(4px,16px)}
+  100%{transform:translate(0,32px)}
+}
+@keyframes accumulate{0%,61%,96%,100%{opacity:0}77%,86%{opacity:1}}
+.craft-promo>span{letter-spacing:.01em;color:#fff8d9;text-shadow:2px 2px #191426}
+.craft-promo .cta{font-size:.85em;width:80%;justify-content:center;padding:4px .45em}
+@media(max-width:760px) and (orientation:portrait){
+  .craft-promo{left:50%;translate:-50% 0;bottom:max(58px,7%);width:222px;height:118px;
+    font-size:21px;padding:9px 0 6px}
+  .craft-promo>span{text-shadow:1px 2px 0 #191426,0 0 5px #191426}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .craft-promo{bottom:54px;width:182px;font-size:19px}
+}
+/* Stone button */
+.cta{
+  --face:#626263;--light:#aeaeac;--shade:#363638;--depth:4px;
+  display:inline-flex;align-items:center;min-height:calc(1.48em + 12px);
+  font:inherit;letter-spacing:.015em;
+  white-space:nowrap;color:#fff;text-shadow:2px 2px #202021;touch-action:manipulation;
+  border:2px solid #101011;background:var(--face);
+  box-shadow:inset 3px 3px var(--light),inset -3px -3px var(--shade),0 var(--depth) #101011;
+}
+.cta:is(:hover,:focus-visible){
+  --face:#666990;--light:#bcbfec;--shade:#353659;
+  color:#fff6ab;outline:2px solid white;outline-offset:1px;
+}
+.cta:active{
+  --depth:1px;translate:0 3px;
+  box-shadow:inset 3px 3px var(--shade),inset -2px -2px var(--light),0 var(--depth) #101011;
+}
 html:has(#arcade[open]){overflow:hidden}
 #arcade{
   --unit:min(3px,.535vw,.474dvh);
