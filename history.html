@@ -6,8 +6,10 @@
 <title>Salaysay — Limay Ducut</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="history.css">
-<script defer src="history.js"></script>
+<link rel="stylesheet" href="history.css?v=pull1">
+<script defer src="ink.js"></script>
+<script defer src="space.js?v=space3"></script>
+<script defer src="history.js?v=pull2"></script>
 </head>
 <body>
 <header>
@@ -34,7 +36,7 @@
       <button id="go">Go <span>→</span></button>
     </div>
   </section>
-  <!-- Draft chapter copy. Each section supplies its own map label and menu entry. -->
+  <!-- Draft chapter copy. Each section supplies its own map label. -->
   <div id="story" hidden tabindex="0" role="region" aria-label="My history, scroll horizontally">
     <section class="school" data-title="High school">
       <article>
@@ -60,18 +62,39 @@
         <p>Change one thing.<br>Refresh.<br><em>Do it again.</em></p>
         <svg viewBox="0 0 200 50" aria-hidden="true"><path d="M5 32Q78 10 175 20T12 40Q116 24 192 33"/></svg>
       </aside>
+      <canvas id="tiles" aria-hidden="true"></canvas>
+    </section>
+    <section class="markup" data-title="HTML &amp; PHP">
+      <article>
+        <p class="label">02 / HTML &amp; PHP</p>
+        <h2>Hello,<br><em>who?</em></h2>
+        <p>HTML gave me a place to put a name. PHP let me change the greeting for each visitor. Suddenly, “Hello, world!” could be “Hello, Limay!”</p>
+      </article>
+      <figure class="greeting">
+        <div class="editor">
+          <div class="label">index.php</div>
+          <code>&lt;h1&gt;<br>&nbsp; Hello, <b>&lt;?= htmlspecialchars(<wbr>$name) ?&gt;</b>!<br>&lt;/h1&gt;</code>
+        </div>
+        <div class="preview">
+          <label for="visitor">Name</label>
+          <input id="visitor" value="Limay" maxlength="16" autocomplete="off" spellcheck="false">
+          <output for="visitor">Hello, Limay!</output>
+        </div>
+        <figcaption>Try your name in the preview ↗</figcaption>
+      </figure>
     </section>
     <section class="click" data-title="Interaction">
       <article>
-        <p class="label">02 / Interaction</p>
+        <p class="label">03 / Interaction</p>
         <h2>What if it<br><em>moved?</em></h2>
         <p>Color and type were a start. Then I got curious about that split second between pressing a button and seeing something happen.</p>
       </article>
       <figure class="experiment">
         <button id="push" aria-label="Try the animated button">Click<span>.</span></button>
-        <figcaption>Experiment 02 &nbsp; / &nbsp; A little feedback</figcaption>
+        <figcaption>Experiment 03 &nbsp; / &nbsp; A little feedback</figcaption>
       </figure>
-      <div class="strip" aria-hidden="true">hover &nbsp; focus &nbsp; click &nbsp; repeat &nbsp; hover &nbsp; focus &nbsp; click &nbsp; repeat</div>
+      <canvas id="swarm" aria-hidden="true"></canvas>
+      <canvas id="spread" aria-hidden="true"></canvas>
     </section>
     <section class="logic" data-title="Behind the click">
       <figure class="diagram">
@@ -88,39 +111,50 @@
         <figcaption>Request &nbsp; → &nbsp; Response</figcaption>
       </figure>
       <article>
-        <p class="label">03 / Behind the click</p>
+        <p class="label">04 / Behind the click</p>
         <h2>Where does<br>the <em>data go?</em></h2>
         <p>I like following a click all the way through. What gets sent? What happens on the server? What should the person on the other side see if it fails?</p>
       </article>
       <aside class="snippet"><p>01 &nbsp; <b>await</b> save( )</p><p>02 &nbsp; <b>return</b> “Saved!”</p></aside>
     </section>
-    <section class="now" data-title="Today">
-      <figure class="photo">
-        <img src="assets/footer-color.jpg" alt="Limay in a blue jacket against a city skyline">
-        <figcaption>Limay Ducut &nbsp; / &nbsp; Frontend developer</figcaption>
-      </figure>
+    <section class="space" data-title="AI">
+      <div class="sky" aria-hidden="true">
+        <canvas id="cosmos"></canvas>
+        <div class="twinkles"></div>
+      </div>
       <article>
-        <p class="label">04 / Today</p>
-        <h2>I build<br>both sides<br>of the <em>click.</em></h2>
-        <p>Frontend is where I spend most of my time. I still enjoy figuring out the logic behind it, too.</p>
-        <a href="./#contact">Get in touch ↗</a>
+        <p class="label">05 / Working with AI</p>
+        <h2>What if we<br>tried <em>this?</em></h2>
+        <p>That ink you just scrolled through? The first version looked like fire. I asked AI to make it feel like ink eating the page. Then I tried it, scrolled back, and tweaked the timing.</p>
       </article>
+    </section>
+    <section class="now" data-title="Today">
+      <div class="workspace">
+        <div class="artboard">
+          <div class="frame-name" aria-hidden="true">⌗ &nbsp; Limay / Today</div>
+          <div class="bounds" aria-hidden="true"><span></span></div>
+          <div class="guides" aria-hidden="true"></div>
+          <figure class="photo">
+            <img src="assets/footer-color.jpg" alt="Limay in a blue jacket against a city skyline">
+            <figcaption>Limay Ducut &nbsp; / &nbsp; Frontend developer</figcaption>
+          </figure>
+          <article>
+            <p class="label">06 / Today</p>
+            <h2><span>I build</span> <span>both sides</span> <span>of the <em>click.</em></span></h2>
+            <p class="bio">Frontend is where I spend most of my time. I still enjoy figuring out the logic behind it, too.</p>
+            <a href="./#contact">Get in touch ↗</a>
+          </article>
+        </div>
+        <div class="collaborators" aria-hidden="true"></div>
+        <div class="build-status" aria-hidden="true"><span></span><b></b></div>
+      </div>
     </section>
   </div>
 </main>
 <div id="guide" hidden aria-hidden="true">
-  <svg><path/></svg>
+  <svg><path/><circle r="4" fill="currentColor"/></svg>
   <span>Scroll to travel</span>
 </div>
-<nav hidden aria-label="Timeline">
-  <div class="track"><i></i></div>
-  <button id="prev" aria-label="Scroll backward">←</button>
-  <button id="index" aria-haspopup="dialog"><span></span> <b>+</b></button>
-  <button id="next" aria-label="Next chapter">→</button>
-</nav>
-<dialog aria-labelledby="contents">
-  <div><h2 id="contents">Chapters</h2><button id="close" aria-label="Close">×</button></div>
-  <div id="chapters"></div>
-</dialog>
+<div class="track" hidden aria-hidden="true"><i></i></div>
 </body>
 </html>

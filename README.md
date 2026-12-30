@@ -34,6 +34,7 @@ Start with [profile.js](profile.js). Save your changes and refresh the browser.
 | Setting | Purpose |
 | --- | --- |
 | `name`, `role`, `intro`, `email` | Hero lettering, role, clickable tagline, and contact links |
+| `github`, `linkedin` | Social profile links in the footer |
 | `image`, `depth` | Paths to the photograph and its matching depth map |
 | `height` | Portrait scale relative to the hero height. Increase it to zoom in. |
 | `x`, `y` | Horizontal and vertical offsets. Positive values move right and down. Try increments of `0.01`. |
@@ -42,22 +43,34 @@ Start with [profile.js](profile.js). Save your changes and refresh the browser.
 
 Preview a logo color without editing the default by adding `?logo=burgundy` to the page URL.
 
-For larger changes, edit [index.html](index.html) for the navigation, inline logo, and sections, [style.css](style.css) for the layout and typography, [page.js](page.js) for the navigation and controls, or [portrait.js](portrait.js) for the WebGL effects.
+### Site files
 
-## Replace the portrait
+| File | Purpose |
+| --- | --- |
+| [index.html](index.html) | Page structure, navigation, and inline SVGs |
+| [style.css](style.css) | Layout, typography, and responsive styles |
+| [page.js](page.js) | Page controls, navigation, and footer interactions |
+| [portrait.js](portrait.js) | Hero portrait, logo distortion, and shared WebGL effects |
+| [ink.js](ink.js) | Shared ink texture and scroll transition |
+| [scribble.js](scribble.js) | Cursor doodle, paper airplane, eyes, and ink transition |
+| [footer.js](footer.js) | Footer portrait cutout and distortion |
+
+## Replace the hero portrait
+
+The site loads the finished image and depth map from `assets/`. You can skip this section if you already have a matching pair. The footer uses a separate photo and mask.
 
 Choose a vertical JPEG or PNG with a centered face, a plain background, a little space above the hair, and the neck and shoulders in frame.
 
 ### 1. Set up the local tool
 
-Run these commands in a second terminal from the project folder. The examples use macOS or Linux.
+[prepare_portrait.py](prepare_portrait.py) generates a matching pair from one photo on your CPU. It expects the Depth Anything V2 Small ONNX model at `models/depth_anything_v2_small.onnx`. Git ignores `models/`, so a fresh clone needs a separate copy of the model.
+
+Install the tool’s dependencies from the project folder on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install pillow numpy onnxruntime
 ```
-
-[prepare_portrait.py](prepare_portrait.py) runs the bundled Depth Anything V2 Small model locally on the CPU. Keep `models/depth_anything_v2_small.onnx` in place.
 
 ### 2. Preview a new photo
 
@@ -98,12 +111,17 @@ style.css
 profile.js
 page.js
 portrait.js
+ink.js
+scribble.js
+footer.js
 favicon.svg
 favicon.ico
 apple-touch-icon.png
 assets/
   portrait.jpg
   portrait_depth.png
+  footer-color.jpg
+  footer-mask.svg
   haze.m4a
   BarlowCondensed-Light.ttf
   BarlowCondensed-OFL.txt
@@ -111,4 +129,4 @@ assets/
   NotoSansTagalog-OFL.txt
 ```
 
-Keep source photos, `preview/`, `.venv/`, `prepare_portrait.py`, and `models/` local. The browser only needs the finished portrait and depth map.
+Keep original photos, `preview/`, `.venv/`, and `models/` out of the deployment. The repository includes `prepare_portrait.py` for future photo changes. You can omit it when publishing the static files.
