@@ -188,7 +188,7 @@ function setupBioLetters(paragraph) {
         for (const character of part) {
           const letter = document.createElement("span");
           letter.textContent = character;
-          letter.style.setProperty("--delay", (index++ / count * 15).toFixed(2) + "%");
+          letter.style.setProperty("--delay", Math.round(index++ / count * 340) + "ms");
           word.append(letter);
         }
         visual.append(word);
@@ -196,6 +196,17 @@ function setupBioLetters(paragraph) {
       node.replaceWith(original, visual);
     }
   }
+
+  // Wait until the heading is near the middle. Only rearm once it's offscreen.
+  function checkReveal() {
+    const top = paragraph.getBoundingClientRect().top;
+    if (top <= innerHeight * .6) paragraph.classList.remove("awaiting-rise");
+    else if (top >= innerHeight) paragraph.classList.add("awaiting-rise");
+  }
+  paragraph.classList.add("awaiting-rise");
+  checkReveal();
+  window.addEventListener("scroll", checkReveal, {passive:true});
+  window.addEventListener("resize", checkReveal);
 }
 
 setupBioLetters(find(".bio p"));
