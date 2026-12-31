@@ -1,3 +1,4 @@
+.pixel-wipe{position:fixed;inset:0;width:100%;height:100%;z-index:10;image-rendering:pixelated}
 .bio{isolation:isolate;overflow:clip}
 .bio.playing{padding:0;min-height:100svh}
 .bio.playing p{position:absolute;width:92%;top:50%;left:4%;translate:0 -50%;visibility:hidden}
@@ -10,6 +11,11 @@
   padding:.8em 1.3em;border:1px solid currentColor;border-radius:3em;font-size:16px
 }
 .bio-actions{position:absolute;right:4vw;top:clamp(12px,4svh,50px);z-index:3;display:flex;gap:10px}
+.bio-stage button svg{
+  width:.95em;height:.95em;vertical-align:-.1em;pointer-events:none;
+  fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round
+}
+.factory.lower .change-track svg{transform:rotate(180deg)}
 .bio-stage button:focus-visible{outline:3px dashed currentColor;outline-offset:4px}
 .bio-actions button:hover{color:white;background:#171717}
 .playfield{position:relative;user-select:none}

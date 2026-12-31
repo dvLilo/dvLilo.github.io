@@ -92,7 +92,7 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   /* Let the book expand to the left of the workbench. */
   #arcade:has(#recipe-book:not([hidden])){right:230px}
 }
-@media(max-width:780px) and (min-height:521px), (orientation:portrait){
+@media(orientation:portrait){
   #arcade::backdrop{--scene:97vw 95dvh;--position:60% 86%;--block:min(25vw,12dvh)}
   #arcade{--unit:min(2.1px,.425vw,.31dvh);bottom:8dvh;max-height:80dvh}
 }
@@ -169,7 +169,7 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   }
 }
 #recipe-book{
-  grid-column:1;grid-row:1;width:222px;height:calc(166 * var(--unit));
+  grid-column:1;grid-row:1;width:222px;min-height:calc(166 * var(--unit));
   margin-right:8px;padding:calc(6 * var(--unit));
 }
 #recipe-book:not([hidden]){display:flex;flex-direction:column}
@@ -217,16 +217,13 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   @keyframes toast-in{from{transform:translateX(calc(100% + 14px))}}
   @keyframes toast-out{to{transform:translateX(calc(100% + 14px))}}
 }
-@media(min-width:781px) and (max-width:950px), (max-height:600px){
+@media(min-width:781px) and (max-width:1080px), (max-height:680px){
   .recipes{grid-template-columns:repeat(2,1fr)}
   #recipe-book .recipes button{font-size:16px;padding:0 4px;gap:4px}
 }
-@media(max-width:1080px), (max-height:650px){
-  #game-guide{display:none}
-}
-@media(max-width:780px) and (min-height:521px), (orientation:portrait){
+@media(orientation:portrait){
   .game-panel{display:flex;flex-direction:column;gap:7px}
-  #recipe-book{width:var(--bench-width);height:auto;margin:0;padding:8px 10px}
+  #recipe-book{width:var(--bench-width);min-height:0;margin:0;padding:8px 10px}
   .recipes{grid-template-columns:repeat(3,1fr);gap:4px;margin:5px 0}
   #recipe-book .recipes button{position:relative;flex-direction:column;min-width:0;font-size:15px;gap:2px;padding:3px 0}
   .recipes .found::after{position:absolute;right:0;top:0}
@@ -236,7 +233,7 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   .recipes{gap:2px}
   #recipe-book .recipes button{font-size:13px}
 }
-@media(max-height:520px) and (orientation:landscape){
+@media(max-height:520px) and (orientation:landscape), (max-width:780px) and (orientation:landscape){
   #arcade{--unit:min(.355dvh,.26vw)}
   #arcade:has(#recipe-book:not([hidden])){right:16vw}
   #arcade::backdrop{
@@ -246,7 +243,7 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   #arcade:has(#recipe-book:not([hidden]))::backdrop{--offset:11vw}
   .game-panel{padding-top:5px;row-gap:6px}
   #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
-  #recipe-book{width:30vw;padding:8px}
+  #recipe-book{width:max(30vw,200px);padding:8px}
   .recipes{grid-template-columns:repeat(2,1fr);margin:4px 0;gap:2px}
   #recipe-book .recipes button{font-size:15px;padding:0 3px;gap:3px;min-width:0}
   #arcade .recipes .pixel{width:min(5dvh,23px);height:min(5dvh,23px)}
@@ -256,11 +253,11 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   #craft:enabled{animation:game-in .2s ease-out}
   @keyframes game-in{from{opacity:0;translate:0 6px}}
 }
-@media(max-height:760px) and (orientation:portrait){
+@media(max-height:840px) and (orientation:portrait){
   #arcade{--unit:min(.425vw,.25dvh)}
   #arcade:has(#recipe-book:not([hidden]))::backdrop{--block:8.6dvh;--position:59% 88.6%}
   .game-panel{padding-top:5px;gap:3px}
   #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
   #recipe-book{padding-block:3px}
-  #game-guide{display:none}
+  #game-guide{margin-top:4px;font-size:15px}
 }

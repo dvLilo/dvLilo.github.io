@@ -7,6 +7,55 @@
   const animate = () => motionAllowed.matches && !paused;
   let current, trigger, finish, busy = false;
 
+  const minecraft = copy.querySelector('a[href="minecraft.html"]');
+  let wiping = false;
+  minecraft.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !animate()) return;
+    if (wiping) return event.preventDefault();
+
+    const layer = document.createElement("canvas");
+    const ctx = layer.getContext("2d");
+    if (!ctx) return;
+    event.preventDefault();
+    wiping = true;
+    layer.className = "pixel-wipe";
+    layer.setAttribute("aria-hidden", "true");
+    const cols = layer.width = Math.ceil(innerWidth / 22);
+    const rows = layer.height = Math.ceil(innerHeight / 22);
+    const times = Array.from({length:cols*rows}, (_, i) =>
+      (i % cols) / cols * .65 + Math.random() * .35);
+    document.body.append(layer);
+
+    // Start on the first painted frame so a busy click handler can't eat the sweep.
+    const cover = 700, hold = 150, reveal = 600;
+    let start;
+    function draw(now) {
+      start ??= now;
+      const elapsed = now - start;
+      const progress = elapsed / cover;
+      const cleared = (elapsed - cover - hold) / reveal;
+      if (elapsed >= cover) layer.style.backgroundColor = "white";
+      ctx.clearRect(0, 0, cols, rows);
+      times.forEach((at, i) => {
+        if (at > progress || at < cleared) return;
+        ctx.fillStyle = progress - at < .1 ? "#ff665c" : "#191817";
+        ctx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
+      });
+      if (cleared < 1 && animate()) return requestAnimationFrame(draw);
+      requestAnimationFrame(navigate);
+    }
+    function navigate() {
+      // Keep the cover until navigation commits, then clean up for Back.
+      window.addEventListener("pagehide", () => {
+        layer.remove();
+        wiping = false;
+      }, {once:true});
+      location.assign(minecraft.href);
+    }
+    requestAnimationFrame(draw);
+  });
+
   function enter(source) {
     if (current) return;
     trigger = source;
@@ -17,7 +66,10 @@
     stage.hidden = current.hidden = false;
     actions.hidden = false;
     actions.querySelector(".toss").hidden = !motion;
-    close.textContent = motion ? "↶ Restore" : "× Close";
+    close.querySelector("span").textContent = motion ? "Restore" : "Close";
+    close.querySelector("path").setAttribute("d", motion
+      ? "M5 2 1 6l4 4M1 6h9a4 4 0 0 1 0 8H7"
+      : "M3 3l10 10M13 3 3 13");
     close.focus({preventScroll:true});
     section.scrollIntoView({block:"start", behavior:"instant"});
     if (motion) finish = playLetters(current);
@@ -293,7 +345,7 @@
     function chooseTrack() {
       panel.classList.toggle("lower", lane === 1);
       route.setAttribute("href","#"+tracks[lane].id);
-      change.textContent = lane ? "Switch track ↑" : "Switch track ↓";
+      change.setAttribute("aria-label", lane ? "Switch track to upper" : "Switch track to lower");
       status.textContent = lane ? "Lower track ready for inspection." : "Upper track ready for stamping.";
     }
     function deliver() {
