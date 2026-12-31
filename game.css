@@ -1,0 +1,266 @@
+@font-face{font-family:"Jersey 10";src:url("assets/Jersey10-Regular.ttf") format("truetype");font-display:swap}
+.craft-promo{
+  position:absolute;left:2.2%;bottom:12%;width:clamp(230px,18vw,340px);aspect-ratio:5/3;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:.5em 0 .42em;isolation:isolate;
+  font:normal clamp(23px,1.8vw,34px)/1 "Jersey 10",monospace;
+}
+/* The same silhouette clips the sky, precipitation and snow on the ledges. */
+.craft-promo .valley{
+  --landscape:url("assets/craft-valley.svg?v=4");
+  --cycle:64s;
+  position:absolute;top:-4.17%;left:-7.5%;width:115%;height:108.34%;
+  z-index:-1;pointer-events:none;
+  background:var(--landscape) center/100% 100% no-repeat;
+  mask:var(--landscape) center/100% 100% no-repeat;
+}
+.valley > g,.valley .frost{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .valley .clouds{animation:cloud-cover var(--cycle) infinite}
+  .valley .cloud-bank{animation:cloud-drift var(--cycle) linear infinite}
+  .valley .rain{animation:rainfall var(--cycle) infinite}
+  .valley .rain rect{animation:drop .48s steps(14) infinite}
+  .valley .snow{animation:snowfall var(--cycle) infinite}
+  .valley .snow rect{animation:flurry 3s linear infinite}
+  .valley .snow rect+rect{animation:flurry 5s linear -2s infinite}
+  .valley .frost{animation:accumulate var(--cycle) infinite}
+  .hero:has(.motion.paused) .valley *,
+  html:has(#arcade[open]) .valley *{animation-play-state:paused}
+}
+@keyframes cloud-cover{
+  0%,9%,97%,100%{opacity:0}
+  25%{opacity:.65}
+  36%,56%{opacity:1}
+  70%,81%{opacity:.83}
+}
+@keyframes cloud-drift{from{transform:translateX(-20px)}to{transform:translateX(24px)}}
+@keyframes rainfall{0%,27%,60%,100%{opacity:0}36%,51%{opacity:.85}}
+@keyframes drop{to{transform:translateY(27px)}}
+@keyframes snowfall{0%,55%,88%,100%{opacity:0}65%,79%{opacity:1}}
+@keyframes flurry{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(4px,16px)}
+  100%{transform:translate(0,32px)}
+}
+@keyframes accumulate{0%,61%,96%,100%{opacity:0}77%,86%{opacity:1}}
+.craft-promo>span{letter-spacing:.01em;color:#fff8d9;text-shadow:2px 2px #191426}
+.craft-promo .cta{font-size:.85em;width:80%;justify-content:center;padding:4px .45em}
+@media(max-width:760px) and (orientation:portrait){
+  .craft-promo{left:50%;translate:-50% 0;bottom:max(58px,7%);width:222px;height:118px;
+    font-size:21px;padding:9px 0 6px}
+  .craft-promo>span{text-shadow:1px 2px 0 #191426,0 0 5px #191426}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .craft-promo{bottom:54px;width:182px;font-size:19px}
+}
+/* Stone button */
+.cta{
+  --face:#626263;--light:#aeaeac;--shade:#363638;--depth:4px;
+  display:inline-flex;align-items:center;min-height:calc(1.48em + 12px);
+  font:inherit;letter-spacing:.015em;
+  white-space:nowrap;color:#fff;text-shadow:2px 2px #202021;touch-action:manipulation;
+  border:2px solid #101011;background:var(--face);
+  box-shadow:inset 3px 3px var(--light),inset -3px -3px var(--shade),0 var(--depth) #101011;
+}
+.cta:is(:hover,:focus-visible){
+  --face:#666990;--light:#bcbfec;--shade:#353659;
+  color:#fff6ab;outline:2px solid white;outline-offset:1px;
+}
+.cta:active{
+  --depth:1px;translate:0 3px;
+  box-shadow:inset 3px 3px var(--shade),inset -2px -2px var(--light),0 var(--depth) #101011;
+}
+html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
+#arcade{
+  --unit:min(2.15px,.175vw,.315dvh);
+  --bench-width:calc(176 * var(--unit));
+  margin:auto;background:none;border:0;max-width:100%;max-height:100dvh;
+  overscroll-behavior:contain;color:#404040;font:normal clamp(18px,2.6dvh,23px)/1 "Jersey 10",monospace;
+  letter-spacing:0;scrollbar-width:thin;
+}
+/* Keep the table in the landscape just to the right of the centered grid. */
+#arcade::backdrop{
+  --block:min(16.2vw,26dvh);
+  --position:calc(50% + min(189.2px,15.4vw,27.72dvh) + .32 * var(--block)) 60.5%;
+  /* The SVG includes extra space for branches and ledges outside the frame. */
+  --scene:85vw 85dvh;
+  background:
+    url("assets/workbench.svg?v=flat1") var(--position)/var(--block) auto no-repeat,
+    #000a url("assets/savanna.svg?v=flat1") center/var(--scene) no-repeat;
+}
+@media(min-width:781px) and (min-height:521px) and (orientation:landscape){
+  /* Let the book expand to the left of the workbench. */
+  #arcade:has(#recipe-book:not([hidden])){right:230px}
+}
+@media(max-width:780px) and (min-height:521px), (orientation:portrait){
+  #arcade::backdrop{--scene:97vw 95dvh;--position:60% 86%;--block:min(25vw,12dvh)}
+  #arcade{--unit:min(2.1px,.425vw,.31dvh);bottom:8dvh;max-height:80dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+  #arcade[open],#arcade[open]::backdrop{animation:scene-in .2s ease-out}
+  @keyframes scene-in{from{opacity:0}}
+}
+.game-panel{display:grid;grid-template-columns:auto var(--bench-width);align-items:start;padding:40px 6px 6px;row-gap:8px}
+.frame{
+  background:#c6c6c6;border:solid #080808;border-width:var(--unit);
+  box-shadow:inset calc(2 * var(--unit)) calc(2 * var(--unit)) white,
+    inset calc(-2 * var(--unit)) calc(-2 * var(--unit)) #555;
+  border-radius:calc(3 * var(--unit));
+}
+#arcade button{font:inherit;letter-spacing:0;touch-action:manipulation}
+#arcade button:focus-visible{outline:2px solid #161616;outline-offset:1px;z-index:3}
+/* One em is one design pixel on the 176 by 166 workbench. */
+.craft-panel{
+  position:relative;grid-column:2;grid-row:1;
+  font-size:var(--unit);width:176em;height:166em;
+}
+.craft-panel>*{position:absolute}
+#arcade .game-close{
+  right:0;bottom:100%;height:40px;width:40px;text-align:right;
+  color:#fff;font:28px/1 monospace;text-shadow:2px 2px black;
+}
+#arcade .game-close:hover{color:#ff9388}
+#arcade .game-close:focus-visible{outline-color:#fff;outline-offset:-3px}
+.craft-panel h2,.craft-panel h3{font:inherit;margin:0;line-height:1;letter-spacing:0}
+.craft-panel h2{left:28em;top:5em}
+.craft-panel h3{left:7em;top:71em}
+.craft-panel h2 img,.craft-panel h3 img{display:block;height:9em;width:auto;fill:currentColor}
+.book-toggle{
+  width:20em;height:18em;left:4em;top:33em;background:#c5c5c5;border:1em solid #101010;
+  border-radius:2em;box-shadow:inset 1em 1em #fff,inset -1em -1em #565656;
+}
+.book-toggle img{display:block;height:100%;width:auto;margin:auto;image-rendering:pixelated}
+.book-toggle:is(:hover,[aria-expanded=true]){background:#e0eccd}
+.craft-grid,.materials,.crafted{display:grid;grid-template-columns:repeat(9,18em)}
+#arcade :is(.materials,.craft-grid) button{touch-action:none;user-select:none}
+.carried{position:fixed;top:0;left:0;z-index:6;pointer-events:none;font-size:var(--unit)}
+.carried .pixel{translate:2em 2em}
+.craft-grid{left:28em;top:15em;grid-template-columns:repeat(3,18em)}
+.craft-arrow{pointer-events:none;left:89em;top:34em;width:22em;height:15em}
+.materials{left:6em;top:82em}
+.crafted{left:6em;top:140em}
+.craft-grid button,.materials button,.crafted button,#craft,.blank{
+  width:18em;height:18em;display:grid;place-items:center;
+  background:#8b8b8b;border:1em solid;border-color:#373737 white white #373737;
+}
+.craft-panel :is(.craft-grid,.materials,.crafted) button{position:relative}
+#craft{left:118em;top:29em;width:26em;height:26em}
+#craft:disabled{cursor:default}
+#craft:enabled{outline:1em solid #fff;outline-offset:1em}
+#arcade .pixel{display:block;width:16em;height:16em;pointer-events:none;filter:drop-shadow(1em 1em #0004);overflow:clip;flex:none}
+#arcade .pixel img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+/* Center the visible artwork within the original transparent canvases. */
+.pixel img[src$="/torch.png"]{transform:translateY(-19%) scale(1.94)}
+.pixel img:is([src$="/oak-planks.png"],[src$="/clock.png"]){transform:scale(.88)}
+.pixel img[src$="/oak-door.png"]{transform:translate(12%,-6%)}
+.pixel img[src$="/chest.png"]{transform:translateY(-19%) scale(1.28)}
+.pixel img[src$="/iron-pickaxe.png"]{transform:translate(-3%,-3%)}
+#arcade #craft .pixel{width:19em;height:19em}
+#arcade .craft-panel button:not(.game-close):hover:enabled{background-color:#c4c4c4}
+.craft-grid .guide .pixel{opacity:.48;filter:grayscale(.6)}
+.craft-grid .guide::after{content:"";position:absolute;inset:1em;border:1px dashed #eee}
+.materials button[aria-pressed=true]{z-index:1;outline:1em solid white;box-shadow:0 0 0 2em #333;background:#606974}
+@media(hover:hover){
+  #arcade .craft-panel button[data-name]:hover{z-index:4}
+  .craft-panel button[data-name]:hover::after{
+    content:attr(data-name);position:absolute;bottom:110%;left:0;white-space:nowrap;
+    background:#190d20;color:white;font-size:20px;box-shadow:0 0 0 2px #0d0510;
+    border:2px solid #523175;padding:4px 9px;pointer-events:none;
+  }
+}
+#recipe-book{
+  grid-column:1;grid-row:1;width:222px;height:calc(166 * var(--unit));
+  margin-right:8px;padding:calc(6 * var(--unit));
+}
+#recipe-book:not([hidden]){display:flex;flex-direction:column}
+#recipe-book h3{font:inherit;font-size:1.25em}
+.collection-bar,.craft-tools{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#progress{font-size:.9em}
+.recipes{display:grid;flex:1;grid-auto-rows:1fr;gap:4px;margin:7px 0}
+#recipe-book button{
+  display:flex;align-items:center;gap:7px;background:#6c6e73;color:white;
+  text-shadow:2px 2px #252528;border:2px solid;border-color:#d3d4d7 #47484b #47484b #d3d4d7;
+  padding:0 7px;
+}
+#arcade .recipes .pixel{width:clamp(20px,13 * var(--unit),28px);height:clamp(20px,13 * var(--unit),28px);filter:drop-shadow(2px 2px #0005)}
+#arcade .recipes img[src$="/chest.png"]{transform:translateY(-17.5%) scale(1.18);image-rendering:auto}
+#recipe-book .recipes button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-2px;background:#414858}
+#recipe-book button:hover:enabled{background:#565b6c}
+.recipes .found::after{content:"✓";margin-left:auto;font:14px Arial}
+#arcade .craft-tools button{font-size:18px;justify-content:center;flex:1;min-height:36px;padding:2px}
+#clear-grid:disabled{opacity:.6;cursor:default}
+#game-guide{margin-top:7px;font-size:16px;line-height:1.1;color:#222}
+#advancements{
+  position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));right:12px;
+  display:grid;gap:4px;width:min(390px,100vw - 24px);pointer-events:none;
+}
+.advancement{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:#222;border:3px solid #090909;box-shadow:inset 0 0 0 4px #595959;
+  clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,
+    calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,
+    6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+  font-size:18px;line-height:1.08;color:#fff;text-shadow:2px 2px #101010;
+}
+#arcade .advancement .pixel{flex:none;width:36px;height:36px;filter:drop-shadow(2px 2px #111)}
+.advancement strong{color:#ffff55;font-weight:normal;font-size:1.15em;margin-right:5px}
+@media(max-width:1200px), (max-height:660px){
+  .advancement:not(:first-child){display:none}
+  .advancement{font-size:16px;gap:8px;padding:10px 12px}
+  #arcade .advancement .pixel{width:28px;height:28px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .advancement{animation:toast-in .24s ease-out,toast-out .3s ease-in 8.7s forwards}
+  @keyframes toast-in{from{transform:translateX(calc(100% + 14px))}}
+  @keyframes toast-out{to{transform:translateX(calc(100% + 14px))}}
+}
+@media(min-width:781px) and (max-width:950px), (max-height:600px){
+  .recipes{grid-template-columns:repeat(2,1fr)}
+  #recipe-book .recipes button{font-size:16px;padding:0 4px;gap:4px}
+}
+@media(max-width:1080px), (max-height:650px){
+  #game-guide{display:none}
+}
+@media(max-width:780px) and (min-height:521px), (orientation:portrait){
+  .game-panel{display:flex;flex-direction:column;gap:7px}
+  #recipe-book{width:var(--bench-width);height:auto;margin:0;padding:8px 10px}
+  .recipes{grid-template-columns:repeat(3,1fr);gap:4px;margin:5px 0}
+  #recipe-book .recipes button{position:relative;flex-direction:column;min-width:0;font-size:15px;gap:2px;padding:3px 0}
+  .recipes .found::after{position:absolute;right:0;top:0}
+}
+@media(max-width:360px) and (orientation:portrait){
+  #recipe-book{padding-inline:6px}
+  .recipes{gap:2px}
+  #recipe-book .recipes button{font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #arcade{--unit:min(.355dvh,.26vw)}
+  #arcade:has(#recipe-book:not([hidden])){right:16vw}
+  #arcade::backdrop{
+    --scene:96vw 96dvh;--block:13vw;--offset:4vw;
+    --position:calc(50% + min(31.24dvh,22.88vw) + var(--offset)) 62%;
+  }
+  #arcade:has(#recipe-book:not([hidden]))::backdrop{--offset:11vw}
+  .game-panel{padding-top:5px;row-gap:6px}
+  #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
+  #recipe-book{width:30vw;padding:8px}
+  .recipes{grid-template-columns:repeat(2,1fr);margin:4px 0;gap:2px}
+  #recipe-book .recipes button{font-size:15px;padding:0 3px;gap:3px;min-width:0}
+  #arcade .recipes .pixel{width:min(5dvh,23px);height:min(5dvh,23px)}
+  #arcade .craft-tools button{min-height:30px;font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #craft:enabled{animation:game-in .2s ease-out}
+  @keyframes game-in{from{opacity:0;translate:0 6px}}
+}
+@media(max-height:760px) and (orientation:portrait){
+  #arcade{--unit:min(.425vw,.25dvh)}
+  #arcade:has(#recipe-book:not([hidden]))::backdrop{--block:8.6dvh;--position:59% 88.6%}
+  .game-panel{padding-top:5px;gap:3px}
+  #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
+  #recipe-book{padding-block:3px}
+  #game-guide{display:none}
+}

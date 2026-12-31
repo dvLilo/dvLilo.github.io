@@ -264,6 +264,7 @@ setupFooterEntrance(find("#contact"));
 
 // Smooth vertical wheel input while keeping continuous gestures responsive.
 function setupWheelScroll() {
+  const game = find("#arcade");
   let frame = null, position, target, lastTime;
   let previousTime = -Infinity, rapidEvents = 0, velocity = 0;
 
@@ -275,6 +276,7 @@ function setupWheelScroll() {
   }
 
   function glide(now) {
+    if (game?.open) return stop();
     const elapsed = Math.max(0, Math.min(50, now - lastTime));
     lastTime = now;
     // A critically damped spring softens the start of each notch and
@@ -291,7 +293,7 @@ function setupWheelScroll() {
   }
 
   window.addEventListener("wheel", event => {
-    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+    if (game?.open || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
         event.shiftKey || !motionAllowed.matches || find(".motion").classList.contains("paused")) {
       stop();
       return;
