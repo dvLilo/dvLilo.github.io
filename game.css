@@ -129,9 +129,12 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   width:20em;height:18em;left:4em;top:33em;background:#c5c5c5;border:1em solid #101010;
   border-radius:2em;box-shadow:inset 1em 1em #fff,inset -1em -1em #565656;
 }
-.book-toggle svg{display:block;width:100%;height:100%}
+.book-toggle img{display:block;height:100%;width:auto;margin:auto;image-rendering:pixelated}
 .book-toggle:is(:hover,[aria-expanded=true]){background:#e0eccd}
 .craft-grid,.materials,.crafted{display:grid;grid-template-columns:repeat(9,18em)}
+#arcade :is(.materials,.craft-grid) button{touch-action:none;user-select:none}
+.carried{position:fixed;top:0;left:0;z-index:6;pointer-events:none;font-size:var(--unit)}
+.carried .pixel{translate:2em 2em}
 .craft-grid{left:28em;top:15em;grid-template-columns:repeat(3,18em)}
 .craft-arrow{pointer-events:none;left:89em;top:34em;width:22em;height:15em}
 .materials{left:6em;top:82em}
@@ -144,7 +147,14 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 #craft{left:118em;top:29em;width:26em;height:26em}
 #craft:disabled{cursor:default}
 #craft:enabled{outline:1em solid #fff;outline-offset:1em}
-#arcade .pixel{display:block;width:16em;height:16em;pointer-events:none;filter:drop-shadow(1em 1em #0004)}
+#arcade .pixel{display:block;width:16em;height:16em;pointer-events:none;filter:drop-shadow(1em 1em #0004);overflow:clip;flex:none}
+#arcade .pixel img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+/* Center the visible artwork within the original transparent canvases. */
+.pixel img[src$="/torch.png"]{transform:translateY(-19%) scale(1.94)}
+.pixel img:is([src$="/oak-planks.png"],[src$="/clock.png"]){transform:scale(.88)}
+.pixel img[src$="/oak-door.png"]{transform:translate(12%,-6%)}
+.pixel img[src$="/chest.png"]{transform:translateY(-19%) scale(1.28)}
+.pixel img[src$="/iron-pickaxe.png"]{transform:translate(-3%,-3%)}
 #arcade #craft .pixel{width:19em;height:19em}
 #arcade .craft-panel button:not(.game-close):hover:enabled{background-color:#c4c4c4}
 .craft-grid .guide .pixel{opacity:.48;filter:grayscale(.6)}
@@ -173,6 +183,7 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   padding:0 7px;
 }
 #arcade .recipes .pixel{width:clamp(20px,13 * var(--unit),28px);height:clamp(20px,13 * var(--unit),28px);filter:drop-shadow(2px 2px #0005)}
+#arcade .recipes img[src$="/chest.png"]{transform:translateY(-17.5%) scale(1.18);image-rendering:auto}
 #recipe-book .recipes button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-2px;background:#414858}
 #recipe-book button:hover:enabled{background:#565b6c}
 .recipes .found::after{content:"✓";margin-left:auto;font:14px Arial}
@@ -206,13 +217,17 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   @keyframes toast-in{from{transform:translateX(calc(100% + 14px))}}
   @keyframes toast-out{to{transform:translateX(calc(100% + 14px))}}
 }
-@media(max-width:1080px), (max-height:620px){
+@media(min-width:781px) and (max-width:950px), (max-height:600px){
+  .recipes{grid-template-columns:repeat(2,1fr)}
+  #recipe-book .recipes button{font-size:16px;padding:0 4px;gap:4px}
+}
+@media(max-width:1080px), (max-height:650px){
   #game-guide{display:none}
 }
 @media(max-width:780px) and (min-height:521px), (orientation:portrait){
   .game-panel{display:flex;flex-direction:column;gap:7px}
   #recipe-book{width:var(--bench-width);height:auto;margin:0;padding:8px 10px}
-  .recipes{grid-template-columns:repeat(5,1fr);gap:4px;margin:5px 0}
+  .recipes{grid-template-columns:repeat(3,1fr);gap:4px;margin:5px 0}
   #recipe-book .recipes button{position:relative;flex-direction:column;min-width:0;font-size:15px;gap:2px;padding:3px 0}
   .recipes .found::after{position:absolute;right:0;top:0}
 }
@@ -232,8 +247,8 @@ html:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
   .game-panel{padding-top:5px;row-gap:6px}
   #arcade .game-close{right:3px;top:0;text-align:center;color:#333;text-shadow:none}
   #recipe-book{width:30vw;padding:8px}
-  .recipes{margin:4px 0;gap:2px}
-  #recipe-book .recipes button{font-size:16px;padding:0 5px}
+  .recipes{grid-template-columns:repeat(2,1fr);margin:4px 0;gap:2px}
+  #recipe-book .recipes button{font-size:15px;padding:0 3px;gap:3px;min-width:0}
   #arcade .recipes .pixel{width:min(5dvh,23px);height:min(5dvh,23px)}
   #arcade .craft-tools button{min-height:30px;font-size:16px}
 }

@@ -5,36 +5,21 @@
   const hint = get("#hint");
   const clear = get("#clear-grid");
   const advancements = get("#advancements");
-  const materials = {c:"Coal", s:"Stick", w:"Planks", i:"Iron", r:"Red dust"};
+  const materials = {c:"Coal", s:"Stick", w:"Oak Planks", i:"Iron Ingot", r:"Redstone Dust", g:"Gold Ingot"};
   // The grid accepts the same arrangement anywhere it fits.
   const recipes = [
     {name:"Torch", slots:" c  s    ", fact:"I built the light that follows your cursor through my name. Try it in the footer."},
-    {name:"Pickaxe", slots:"iii s  s ", fact:"Dig deeper into my story on the upcoming History page. It all started with CSS in high school."},
-    {name:"Door", slots:"ww ww ww ", fact:"The words “backend logic” in About open a door to a tiny factory. Send a click through it."},
+    {name:"Iron Pickaxe", slots:"iii s  s ", fact:"Dig deeper into my story on the upcoming History page. It all started with CSS in high school."},
+    {name:"Oak Door", slots:"ww ww ww ", fact:"The words “backend logic” in About open a door to a tiny factory. Send a click through it."},
     {name:"Chest", slots:"wwww wwww", fact:"I tucked a playground inside “motion” in About. Tap it to spill the letters, then toss them around."},
-    {name:"Compass", slots:" i iri i ", fact:"I’ve set aside a whole page for Minecraft. Follow the “Minecraft” link in About. It’s still under construction."}
+    {name:"Compass", slots:" i iri i ", fact:"I’ve set aside a whole page for Minecraft. Follow the “Minecraft” link in About. It’s still under construction."},
+    {name:"Clock", slots:" g grg g ", fact:"My upcoming History page scrolls sideways, from high school CSS to today."}
   ];
 
-  // Original 16-unit icons. Use the same artwork for ingredients, hints and results.
-  const icons = {
-    c: ["#414858 M2 6h2V4h3V2h5v2h2v3h1v5h-3v2H5v-1H2Z","#8491a0 M4 6h3V4h4v2H8v2H4Z","#20242c M4 10h4V9h4V7h2v5h-3v1H5Z"],
-    s: ["#87533a M1 13 12 2h3v2L4 15H1Z","#edbc72 M1 12 12 1h2L3 12Z","#be8146 M3 12 13 2l1 1L4 13Z"],
-    w: ["#905238 M1 3h14v11H1Z","#d49a56 M1 3h14v3H1ZM1 7h14v2H1ZM1 10h14v2H1Z","#ffdc8c M1 2h14v1H1ZM3 4h4v1H3ZM9 10h4v1H9Z","#784732 M10 3h1v3h-1ZM5 7h1v2H5Z"],
-    i: ["#8598b5 M1 9l4-6h9l1 6-4 4H1Z","#e2eaf1 M1 9l4-6h9l-4 6Z","#fff M5 3h9l-1 2H4Z","#b6c6d9 M1 9h9v3H1Z","#57718d M10 9l4-6 1 6-5 4Z"],
-    r: ["#af3545 M1 11h2V9h2V7h2V4h3v3h2v2h2v2h1v2H1Z","#fa574d M3 10h3V8h2V5h2v3h1v2h2v1H3Z","#ffafa0 M6 8h2v2H6ZM3 4h2v2H3ZM12 2h2v2h-2Z"],
-    Torch: ["#b77943 M6 7h4v8H6Z","#f2b760 M6 8h2v6H6Z","#ff6b34 M4 4h2V2h2V0h2v3h2v4h-2v2H6V8H4Z","#ffdf65 M6 5h2V3h1v2h1v3H6Z","#fff5ba M7 6h2v2H7Z"],
-    Pickaxe: ["#b17948 M2 13 12 3l2 2L4 15H2Z","#efbf72 M2 13 12 3h1L3 14Z","#7991b0 M2 3h9v2h2v2h1v7h-2v-3h-2V8H8V6H5V5H2Z","#e5eefa M1 2h8v1h2v2h2v2h1v4h-1V8h-2V6H9V5H7V4H1Z"],
-    Door: ["#965830 M3 1h10v14H3Z","#edb874 M3 1h9v13H3Z","#5e3825 M5 3h2v4H5ZM8 3h2v4H8ZM5 9h5v4H5Z","#ffea97 M10 8h2v2h-2Z","#c18044 M6 10h3v3H6Z"],
-    Chest: ["#824425 M1 5h14v9H1Z","#dda155 M2 3h12v2h1v2H1V5h1ZM2 9h12v4H2Z","#ffda84 M2 3h12v1H2ZM2 9h1v4H2Z","#522f24 M1 7h14v2H1Z","#d8e4f1 M6 6h4v5H6Z","#566a7f M7 8h2v2H7Z"],
-    Compass: ["#8897ac M5 1h6v1h2v2h2v8h-2v2h-2v1H5v-1H3v-2H1V4h2V2h2Z","#202732 M5 3h6v2h2v6h-2v2H5v-2H3V5h2Z","#fff M4 12l3-6 3 3Z","#ff655c M6 7l6-3-3 6Z"]
-  };
   function icon(id) {
-    const paths = icons[id].map(part => {
-      const [fill, ...commands] = part.split(" ");
-      const d = commands.join(" ");
-      return `<path fill="${fill}" d="${d}"/>`;
-    });
-    return `<svg class="pixel" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${paths.join("")}</svg>`;
+    const folder = Object.hasOwn(materials, id) ? "materials" : "items";
+    const texture = (materials[id] ?? id).toLowerCase().replaceAll(" ", "-");
+    return `<span class="pixel"><img src="assets/${folder}/${texture}.png" alt="" draggable="false"></span>`;
   }
 
   // Trim empty borders while preserving spaces between ingredients.
@@ -46,7 +31,7 @@
     return rows.slice(Math.floor(first/3)).map(row => row.slice(left).trimEnd()).join("/").replace(/\/+$/, "");
   }
 
-  let selected = "c";
+  let selected = null;
   let recipe = recipes[0];
   let hints = false;
   let match;
@@ -61,21 +46,18 @@
     return button;
   }
   // Keep the scattered materials in the same slots between visits.
-  const inventorySlots = {c:1, s:6, w:12, i:18, r:23};
+  const inventorySlots = {c:1, s:6, w:12, i:18, r:23, g:16};
   fillSlots(".materials", 27);
   fillSlots(".crafted", 9);
   const supplies = Object.entries(materials).map(([id,name]) => {
-    const button = addButton(".materials", name, () => {
-      selected = id;
-      highlightMaterial();
+    const button = addButton(".materials", name, event => {
+      if (!event.detail) selectMaterial(id);
     });
     get(".materials").children[inventorySlots[id]].replaceWith(button);
     button.innerHTML = icon(id);
     button.dataset.name = name;
     button.value = id;
-    button.draggable = true;
-    if (id === selected) button.autofocus = true;
-    button.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", id));
+    if (id === "c") button.autofocus = true;
     return button;
   });
   function fillSlots(selector, count) {
@@ -86,25 +68,100 @@
       row.append(blank);
     }
   }
-  function highlightMaterial() {
+  const carried = get(".carried");
+  const board = get(".craft-grid");
+  let stroke = null;
+
+  function selectMaterial(id) {
+    selected = id;
     supplies.forEach(button => button.setAttribute("aria-pressed", button.value === selected));
+    carried.innerHTML = id ? icon(id) : "";
+    carried.hidden = true;
   }
-  const cells = grid.map((_, i) => {
-    const cell = addButton(".craft-grid", "", () => {
-      grid[i] = grid[i] === selected ? " " : selected;
-      update();
-    });
-    cell.addEventListener("dragover", event => event.preventDefault());
-    cell.addEventListener("drop", event => {
-      event.preventDefault();
-      const id = event.dataTransfer.getData("text/plain");
-      if (Object.hasOwn(materials,id)) {
-        grid[i] = id;
-        update();
+
+  function moveItem(event) {
+    carried.hidden = !selected || event.pointerType === "touch";
+    if (!carried.hidden) {
+      carried.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
+    }
+  }
+
+  function toggleSlot(i) {
+    grid[i] = !selected || grid[i] === selected ? " " : selected;
+    update();
+  }
+  const cells = grid.map((_, i) => addButton(".craft-grid", "", event => {
+    // Pointer gestures are handled below. Keep native keyboard activation.
+    if (!event.detail) toggleSlot(i);
+  }));
+
+  // Split each movement at grid lines so fast swipes also fill skipped cells.
+  function paint(event) {
+    const {left, top, width, height} = board.getBoundingClientRect();
+    const x = (event.clientX - left) * 3 / width;
+    const y = (event.clientY - top) * 3 / height;
+    const {x:fromX = x, y:fromY = y} = stroke;
+    const dx = x - fromX, dy = y - fromY;
+    const cuts = [0, 1];
+    for (let line = 0; line <= 3; line++) {
+      if (dx) cuts.push((line - fromX) / dx);
+      if (dy) cuts.push((line - fromY) / dy);
+    }
+    const times = cuts.filter(t => t >= 0 && t <= 1).sort((a,b) => a-b);
+    let changed = false;
+    for (let i = 1; i < times.length; i++) {
+      if (times[i] - times[i-1] < 1e-6) continue;
+      const t = (times[i-1] + times[i]) / 2;
+      const col = Math.floor(fromX + dx*t), row = Math.floor(fromY + dy*t);
+      if (col < 0 || col > 2 || row < 0 || row > 2) continue;
+      const slot = row * 3 + col;
+      if (slot !== stroke.remove) stroke.remove = null;
+      if (grid[slot] !== selected) {
+        grid[slot] = selected;
+        changed = true;
       }
-    });
-    return cell;
+    }
+    stroke.x = x;
+    stroke.y = y;
+    if (changed) update();
+  }
+
+  function beginStroke(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.value) selectMaterial(button.value);
+    if (!selected) {
+      const slot = cells.indexOf(button);
+      if (grid[slot] !== " ") toggleSlot(slot);
+      return;
+    }
+    button.setPointerCapture(event.pointerId);
+    const slot = cells.indexOf(button);
+    stroke = {pointer:event.pointerId, remove:grid[slot] === selected ? slot : null};
+    moveItem(event);
+    paint(event);
+  }
+
+  board.addEventListener("pointerdown", beginStroke);
+  get(".materials").addEventListener("pointerdown", beginStroke);
+  get(".materials").addEventListener("click", event => {
+    if (event.target.classList.contains("blank")) selectMaterial(null);
   });
+  game.addEventListener("pointermove", event => {
+    if (!event.isPrimary) return;
+    moveItem(event);
+    if (stroke?.pointer === event.pointerId) paint(event);
+  });
+  game.addEventListener("pointerup", event => {
+    if (stroke?.pointer !== event.pointerId) return;
+    paint(event);
+    // A single click can remove a matching item. A drag only fills slots.
+    if (stroke.remove !== null) toggleSlot(stroke.remove);
+    stroke = null;
+  });
+  game.addEventListener("lostpointercapture", () => { stroke = null; });
+  game.addEventListener("keydown", () => { carried.hidden = true; });
   const shelf = recipes.map(item => {
     const button = addButton(".recipes", item.name, () => {
       recipe = item;
@@ -159,6 +216,7 @@
 
   craft.onclick = () => {
     if (!match) return;
+    selectMaterial(null);
     recipe = match;
     if (!found.has(recipe)) {
       const item = recipe;
@@ -180,10 +238,14 @@
   };
   hint.onclick = () => { hints = !hints; update(); };
   clear.onclick = () => { grid.fill(" "); update(); };
-  highlightMaterial();
+  selectMaterial(null);
   update();
   document.querySelector(".cta").onclick = () => game.showModal();
-  game.addEventListener("close", () => advancements.replaceChildren());
+  game.addEventListener("close", () => {
+    stroke = null;
+    selectMaterial(null);
+    advancements.replaceChildren();
+  });
   get(".game-close").onclick = () => game.close();
   game.onclick = event => { if (event.target === game) game.close(); };
 })();
