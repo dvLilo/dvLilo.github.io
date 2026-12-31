@@ -8,15 +8,15 @@
 <link rel="icon" href="favicon.svg?v=transparent1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=transparent1" sizes="180x180">
 <link rel="stylesheet" href="style.css?v=valley2">
-<link rel="stylesheet" href="game.css?v=weather2">
+<link rel="stylesheet" href="game.css?v=toast1">
 <script defer src="profile.js?v=footer2"></script>
-<script defer src="page.js?v=wheel2"></script>
+<script defer src="page.js?v=wheel3"></script>
 <script defer src="portrait.js?v=soon1"></script>
 <script defer src="scribble.js?v=rise2"></script>
 <link rel="stylesheet" href="play.css?v=tools1">
 <script defer src="play.js?v=tools2"></script>
 <script defer src="footer.js?v=magnetic2"></script>
-<script defer src="game.js?v=bench2"></script>
+<script defer src="game.js?v=toast1"></script>
 </head>
 <body>
 <main>
@@ -313,8 +313,8 @@
       <svg class="craft-arrow" viewBox="0 0 22 15" fill="#8b8b8b" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 6h14V0l8 7.5-8 7.5V9H0Z"/></svg>
       <button id="craft" type="button" disabled></button>
       <h3><img src="assets/inventory.svg" alt="Inventory"></h3>
-      <div class="crafted" role="group" aria-label="Discovered items"></div>
-      <div class="materials" role="group" aria-label="Materials"></div>
+      <div class="materials" role="group" aria-label="Inventory materials"></div>
+      <div class="crafted" role="group" aria-label="Crafted items hotbar"></div>
     </section>
     <section class="frame" id="recipe-book" hidden>
       <div class="collection-bar"><h3>Recipes</h3><span id="progress"></span></div>
@@ -323,10 +323,10 @@
         <button id="hint" type="button" aria-pressed="false">Show hint</button>
         <button id="clear-grid" type="button">Clear grid</button>
       </div>
-      <p id="game-guide">Select a material, then tap a slot to place it. Tap again with the same material to remove it.</p>
+      <p id="game-guide">Choose a material and tap a slot. Tap again to remove it.</p>
     </section>
-    <p id="discovery" role="status"></p>
   </div>
+  <div id="advancements" role="log" aria-label="Crafting discoveries" aria-live="polite"></div>
 </dialog>
 </body>
 </html>

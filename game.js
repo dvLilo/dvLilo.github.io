@@ -4,15 +4,15 @@
   const craft = get("#craft");
   const hint = get("#hint");
   const clear = get("#clear-grid");
-  const discovery = get("#discovery");
+  const advancements = get("#advancements");
   const materials = {c:"Coal", s:"Stick", w:"Planks", i:"Iron", r:"Red dust"};
   // The grid accepts the same arrangement anywhere it fits.
   const recipes = [
     {name:"Torch", slots:" c  s    ", fact:"I built the light that follows your cursor through my name. Try it in the footer."},
-    {name:"Pickaxe", slots:"iii s  s ", fact:"I love Minecraft. I know every crafting recipe by heart."},
-    {name:"Door", slots:"ww ww ww ", fact:"I’m a frontend developer. My favorite part is getting the little interactions right."},
-    {name:"Chest", slots:"wwww wwww", fact:"I enjoy backend logic too. I like following a click all the way to the database."},
-    {name:"Compass", slots:" i iri i ", fact:"I’m based in Magalang. Online, you can find me as dvLilo."}
+    {name:"Pickaxe", slots:"iii s  s ", fact:"Dig deeper into my story on the upcoming History page. It all started with CSS in high school."},
+    {name:"Door", slots:"ww ww ww ", fact:"The words “backend logic” in About open a door to a tiny factory. Send a click through it."},
+    {name:"Chest", slots:"wwww wwww", fact:"I tucked a playground inside “motion” in About. Tap it to spill the letters, then toss them around."},
+    {name:"Compass", slots:" i iri i ", fact:"I’ve set aside a whole page for Minecraft. Follow the “Minecraft” link in About. It’s still under construction."}
   ];
 
   // Original 16-unit icons. Use the same artwork for ingredients, hints and results.
@@ -60,11 +60,16 @@
     get(container).append(button);
     return button;
   }
+  // Keep the scattered materials in the same slots between visits.
+  const inventorySlots = {c:1, s:6, w:12, i:18, r:23};
+  fillSlots(".materials", 27);
+  fillSlots(".crafted", 9);
   const supplies = Object.entries(materials).map(([id,name]) => {
     const button = addButton(".materials", name, () => {
       selected = id;
       highlightMaterial();
     });
+    get(".materials").children[inventorySlots[id]].replaceWith(button);
     button.innerHTML = icon(id);
     button.dataset.name = name;
     button.value = id;
@@ -81,8 +86,6 @@
       row.append(blank);
     }
   }
-  fillSlots(".materials", 9);
-  fillSlots(".crafted", 27);
   function highlightMaterial() {
     supplies.forEach(button => button.setAttribute("aria-pressed", button.value === selected));
   }
@@ -139,16 +142,19 @@
     craft.innerHTML = match ? icon(match.name) : "";
     craft.setAttribute("aria-label", match ? "Craft " + match.name : "Output");
     get("#progress").textContent = found.size + " / " + recipes.length + " found";
-    discovery.classList.toggle("unlocked", revealed);
-    if (revealed) {
-      discovery.innerHTML = `<strong>${recipe.name} ✦ </strong>${recipe.fact}`;
-    } else if (match) {
-      discovery.textContent = `${match.name} ready. Take the item to reveal a fact.`;
-    } else if (pattern && !grid.every((id,i) => id === " " || id === recipe.slots[i])) {
-      discovery.textContent = "No match yet. Try another arrangement or clear the grid.";
-    } else {
-      discovery.textContent = hints ? `Craft a ${recipe.name} to learn something about me.` : "Craft an item to learn about me. Open the green book for recipes.";
-    }
+    if (revealed) showAdvancement(recipe);
+  }
+
+  function showAdvancement(item) {
+    // Replaying a fact refreshes its toast instead of stacking duplicates.
+    advancements.querySelector(`[data-item="${item.name}"]`)?.remove();
+    const toast = document.createElement("div");
+    toast.className = "advancement";
+    toast.dataset.item = item.name;
+    toast.innerHTML = icon(item.name) + `<p><strong>Advancement Made!</strong> ${item.name}<br>${item.fact}</p>`;
+    advancements.prepend(toast);
+    if (advancements.childElementCount > 3) advancements.lastElementChild.remove();
+    setTimeout(() => toast.remove(), 9000);
   }
 
   craft.onclick = () => {
@@ -158,7 +164,7 @@
       const item = recipe;
       found.add(item);
       const slot = get(".crafted .blank");
-      const button = addButton(".crafted", item.name, () => shelf[recipes.indexOf(item)].click());
+      const button = addButton(".crafted", item.name, () => showAdvancement(item));
       button.dataset.name = item.name;
       button.innerHTML = icon(item.name);
       slot.replaceWith(button);
@@ -177,6 +183,7 @@
   highlightMaterial();
   update();
   document.querySelector(".cta").onclick = () => game.showModal();
+  game.addEventListener("close", () => advancements.replaceChildren());
   get(".game-close").onclick = () => game.close();
   game.onclick = event => { if (event.target === game) game.close(); };
 })();
