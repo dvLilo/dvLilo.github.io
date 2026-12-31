@@ -24,6 +24,7 @@
   .valley .snow rect{animation:flurry 3s linear infinite}
   .valley .snow rect+rect{animation:flurry 5s linear -2s infinite}
   .valley .frost{animation:accumulate var(--cycle) infinite}
+  .craft-promo.offscreen .valley *,
   .hero:has(.motion.paused) .valley *,
   html:has(#arcade[open]) .valley *{animation-play-state:paused}
 }

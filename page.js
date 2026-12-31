@@ -262,10 +262,15 @@ function setupFooterEntrance(footer) {
 }
 setupFooterEntrance(find("#contact"));
 
+// Suspend the banner weather even when the rest of the hero is still visible.
+new IntersectionObserver(([entry]) => {
+  entry.target.classList.toggle("offscreen", !entry.isIntersecting);
+}).observe(find(".craft-promo"));
+
 // Smooth vertical wheel input while keeping continuous gestures responsive.
 function setupWheelScroll() {
   const game = find("#arcade");
-  let frame = null, position, target, lastTime;
+  let frame = null, position, target, lastTime, limit;
   let previousTime = -Infinity, rapidEvents = 0, velocity = 0;
 
   function stop() {
@@ -310,7 +315,7 @@ function setupWheelScroll() {
     rapidEvents = mode === 0 && gap < 26 && Math.abs(delta) < 50 ? rapidEvents + 1 : 0;
 
     const distance = delta * (mode === 1 ? 18 : mode === 2 ? innerHeight : 1);
-    const limit = document.scrollingElement.scrollHeight - innerHeight;
+    if (frame === null) limit = document.scrollingElement.scrollHeight - innerHeight;
     if (frame === null || (target - position) * distance < 0) {
       position = target = scrollY;
       velocity = 0;

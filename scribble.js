@@ -129,36 +129,60 @@ function inkArrival(width, height) {
       arrival[i] = time + .23*delay*(1-time/.48);
     }
   }
-  return arrival;
+  // Record when each row starts and finishes changing, including its soft edges.
+  const firstAt = new Float32Array(height);
+  const lastAt = new Float32Array(height);
+  for (let y = 0; y < height; y++) {
+    let min = Infinity, max = -Infinity;
+    for (let i = y*width; i < (y+1)*width; i++) {
+      min = Math.min(min, arrival[i]);
+      max = Math.max(max, arrival[i]);
+    }
+    firstAt[y] = min - .006;
+    lastAt[y] = max + .006;
+  }
+  return {arrival, firstAt, lastAt};
 }
 
 function setupTransition(surface) {
   const ctx = surface.getContext("2d");
   const footer = find("#contact");
-  let image, arrival, lastProgress;
+  let image, field, lastProgress;
   return () => {
     const rect = surface.getBoundingClientRect();
     const progress = (rect.bottom-footer.getBoundingClientRect().top)/rect.height + .5;
     // Prepare the field during the last part of the flight.
     if (progress < -.45 && !image) return;
-    const scale = Math.min(devicePixelRatio, 1440/rect.width, 960/rect.height);
+    const scale = Math.min(devicePixelRatio, 1120/rect.width, 760/rect.height);
     const width = Math.round(rect.width*scale), height = Math.round(rect.height*scale);
     if (!image || surface.width !== width || surface.height !== height) {
       surface.width = width;
       surface.height = height;
       image = ctx.createImageData(width, height);
-      arrival = inkArrival(width, height);
+      field = inkArrival(width, height);
+      lastProgress = 0;
     } else if (lastProgress === progress) return;
     if (progress <= 0) {
-      if (lastProgress > 0) ctx.clearRect(0,0,width,height);
+      if (lastProgress > 0) {
+        ctx.clearRect(0,0,width,height);
+        image.data.fill(0);
+      }
       lastProgress = 0;
       return;
     }
+    // Only repaint the band crossed since the previous frame, in either direction.
+    const {arrival, firstAt, lastAt} = field;
+    const from = Math.min(lastProgress, progress);
+    const to = Math.max(lastProgress, progress);
     lastProgress = progress;
-    for (let i = 0; i < arrival.length; i++) {
+    let top = 0, bottom = height;
+    while (top < bottom && firstAt[top] > to) top++;
+    while (bottom > top && lastAt[bottom-1] < from) bottom--;
+    if (top === bottom) return;
+    for (let i = top*width; i < bottom*width; i++) {
       image.data[i*4+3] = 128 + (progress-arrival[i])*24000;
     }
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(image, 0, 0, 0, top, width, bottom-top);
   };
 }
 
@@ -229,6 +253,7 @@ function setupSketch(section) {
     main.classList.toggle("pinned", moving);
     front.hidden = !moving;
     const rect = section.getBoundingClientRect();
+    const box = eyes.getBoundingClientRect();
     // The introduction's bottom tracks the section's original position even while pinned.
     const flight = moving ? innerHeight/2 - introSection.getBoundingClientRect().bottom : .35*rect.height;
     if (moving) drawTransition();
@@ -241,7 +266,6 @@ function setupSketch(section) {
     plane.style.top = point.y/10 + "%";
     plane.style.rotate = heading + "rad";
 
-    const box = eyes.getBoundingClientRect();
     const look = pointer || {x:rect.left+rect.width*point.x/1000, y:rect.top+rect.height*point.y/1000};
     const dx = look.x - box.left - box.width/2;
     const dy = look.y - box.top - box.height/2;

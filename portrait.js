@@ -380,8 +380,13 @@ lettering.canvas.className="opening-name";
 lettering.canvas.setAttribute("aria-hidden","true");
 canvas.after(lettering.canvas);
 let photo,depth;
+// Bound the cost of the per-pixel distortion on large and high-DPI displays.
+function sceneScale(){
+  const {clientWidth:w,clientHeight:h}=canvas;
+  return Math.min(devicePixelRatio,2,2000/Math.max(w,h),Math.sqrt(960000/(w*h)));
+}
 function prepareTitle(){
-  const scale=Math.min(devicePixelRatio,2,2000/Math.max(canvas.clientWidth,canvas.clientHeight));
+  const scale=sceneScale();
   lettering.canvas.width=canvas.clientWidth*scale;
   lettering.canvas.height=canvas.clientHeight*scale;
   drawName(0);
@@ -461,7 +466,11 @@ function trace(){
   wakeUntil=performance.now()+950;
   origin={x,y};
 }
-let drawMark;
+let drawMark, markVisible=true, sceneHeight;
+new IntersectionObserver(([entry])=>{
+  markVisible=entry.isIntersecting;
+  if(markVisible) schedule();
+}).observe(find(".mark"));
 try { drawMark=createMark(); } catch(error) { console.warn("Using static SVG",error); }
 function draw(now){
   frame=0;
@@ -489,19 +498,24 @@ function draw(now){
   gl.uniform2f(U.Mouse,x,y);
   gl.uniform1f(U.Time,time);
   const drift=paused ? 0 : Math.min(40, Math.max(0, scrollY * .055));
-  canvas.style.transform="translateY("+drift+"px)";
-  const progress=Math.min(1,Math.max(0,scrollY/canvas.clientHeight));
+  const height=sceneHeight;
+  const progress=Math.min(1,Math.max(0,scrollY/height));
   // Leave room above the role caption on phones.
   const rate=canvas.clientWidth<=760 ? .12 : .23;
   gl.uniform1f(U.NameShift,paused ? 0 : rate*progress);
   gl.uniform1f(U.Intensity,profile.distortion);
+  canvas.style.transform="translateY("+drift+"px)";
+  // WebGL starts at the bottom. Keep a buffer above the viewport for reverse scrolling.
+  const hidden=paused ? 0 : Math.max(0,scrollY-drift-96);
+  const rows=Math.max(0,Math.ceil(canvas.height*(1-hidden/height)));
+  gl.scissor(0,0,canvas.width,rows);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(opening){
     hero.classList.add("rendering");
     if(elapsed>=.8 && lettering.canvas.isConnected) lettering.canvas.remove();
     if(elapsed>=1.65) finishOpening();
   }
-  drawMark?.(time);
+  if(markVisible || paused) drawMark?.(time);
   fallback.hidden=true;
   if(!paused && visible) schedule();
 }
@@ -555,7 +569,8 @@ function uploadName(){
   if(lettering.canvas.isConnected) drawName(0);
 }
 function resize(){
-  const scale=Math.min(devicePixelRatio,2,2000/Math.max(canvas.clientWidth,canvas.clientHeight));
+  sceneHeight=canvas.clientHeight;
+  const scale=sceneScale();
   canvas.width=canvas.clientWidth*scale;
   canvas.height=canvas.clientHeight*scale;
   uploadName();
@@ -563,6 +578,7 @@ function resize(){
   wake.canvas.width=Math.max(1,Math.round(256*canvas.width/canvas.height));
   origin=null;
   wakeUntil=-1;
+  gl.enable(gl.SCISSOR_TEST);
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.uniform1f(U.Aspect,canvas.width/canvas.height);
   schedule();
@@ -606,7 +622,11 @@ hero.onpointermove=hero.onpointerdown=interact;
 hero.onpointerleave=e=>{if(e.pointerType!=="touch") resetPointer()};
 hero.onpointercancel=resetPointer;
 window.addEventListener("blur",resetPointer);
-window.addEventListener("scroll",resetPointer,{passive:true});
+window.addEventListener("scroll",()=>{
+  resetPointer();
+  // A jump back to the top can precede the visibility observer by one paint.
+  if(!visible && !paused && scrollY<sceneHeight) schedule();
+},{passive:true});
 new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting;
   if(visible) schedule();
