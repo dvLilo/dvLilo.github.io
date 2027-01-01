@@ -2,8 +2,6 @@
   const game = document.querySelector("#arcade");
   const get = selector => game.querySelector(selector);
   const craft = get("#craft");
-  const hint = get("#hint");
-  const clear = get("#clear-grid");
   const advancements = get("#advancements");
   const materials = {c:"Coal", s:"Stick", w:"Oak Planks", i:"Iron Ingot", r:"Redstone Dust", g:"Gold Ingot"};
   // The grid accepts the same arrangement anywhere it fits.
@@ -32,8 +30,7 @@
   }
 
   let selected = null;
-  let recipe = recipes[0];
-  let hints = false;
+  let preview = null;
   let match;
   const grid = Array(9).fill(" ");
   const found = new Set();
@@ -162,24 +159,43 @@
   });
   game.addEventListener("lostpointercapture", () => { stroke = null; });
   game.addEventListener("keydown", () => { carried.hidden = true; });
+  const pageSize = 15;
+  const pageCount = Math.ceil(recipes.length / pageSize);
+  const [previous, next] = game.querySelectorAll(".recipe-pages button");
+  let page = 0;
+  document.querySelector("#recipe-count").textContent = `${recipes.length} recipes. ${recipes.length} facts.`;
   const shelf = recipes.map(item => {
     const button = addButton(".recipes", item.name, () => {
-      recipe = item;
-      hints = !found.has(item);
+      selectMaterial(null);
+      preview = preview === item ? null : item;
       grid.fill(" ");
-      update(found.has(item));
+      update();
+      if (preview && found.has(item)) showAdvancement(item);
     });
-    button.innerHTML = icon(item.name)+item.name;
+    button.innerHTML = icon(item.name);
+    button.dataset.name = item.name;
     return button;
   });
 
-  function update(revealed = false) {
+  function showPage(index) {
+    page = index;
+    const start = page * pageSize;
+    get(".recipes").replaceChildren(...shelf.slice(start, start + pageSize));
+    fillSlots(".recipes", pageSize);
+    get(".recipe-pages span").textContent = `${page + 1} / ${pageCount}`;
+    previous.disabled = page === 0;
+    next.disabled = page === pageCount - 1;
+  }
+  previous.onclick = () => showPage(page - 1);
+  next.onclick = () => showPage(page + 1);
+  showPage(0);
+
+  function update() {
     const pattern = shape(grid.join(""));
     match = recipes.find(item => shape(item.slots) === pattern);
-    const showHint = hints && !match && !revealed;
     cells.forEach((cell, i) => {
       const empty = grid[i] === " ";
-      const id = empty && showHint ? recipe.slots[i] : grid[i];
+      const id = empty && preview && !match ? preview.slots[i] : grid[i];
       cell.innerHTML = id === " " ? "" : icon(id);
       cell.classList.toggle("guide", empty && id !== " ");
       const label = id === " " ? "Empty" : (empty ? "Hint, " : "") + materials[id];
@@ -189,17 +205,13 @@
     shelf.forEach((button,i) => {
       const item = recipes[i];
       button.classList.toggle("found", found.has(item));
-      button.setAttribute("aria-pressed", recipe === item);
+      button.setAttribute("aria-pressed", preview === item);
       button.setAttribute("aria-label", item.name + (found.has(item) ? ", discovered" : ""));
     });
-    hint.textContent = hints ? "Hide hint" : "Show hint";
-    hint.setAttribute("aria-pressed", hints);
-    clear.disabled = !pattern;
     craft.disabled = !match;
     craft.innerHTML = match ? icon(match.name) : "";
     craft.setAttribute("aria-label", match ? "Craft " + match.name : "Output");
     get("#progress").textContent = found.size + " / " + recipes.length + " found";
-    if (revealed) showAdvancement(recipe);
   }
 
   function showAdvancement(item) {
@@ -217,27 +229,33 @@
   craft.onclick = () => {
     if (!match) return;
     selectMaterial(null);
-    recipe = match;
+    const recipe = match;
+    preview = null;
+    const recipePage = Math.floor(recipes.indexOf(recipe) / pageSize);
+    if (recipePage !== page) showPage(recipePage);
     if (!found.has(recipe)) {
       const item = recipe;
       found.add(item);
-      const slot = get(".crafted .blank");
+      // Keep the nine latest discoveries handy. Older facts stay in the book.
+      const bar = get(".crafted");
+      if (!bar.querySelector(".blank")) bar.firstElementChild.remove();
+      const slot = bar.querySelector(".blank");
       const button = addButton(".crafted", item.name, () => showAdvancement(item));
       button.dataset.name = item.name;
       button.innerHTML = icon(item.name);
-      slot.replaceWith(button);
+      slot?.replaceWith(button);
     }
     grid.fill(" ");
-    update(true);
-    get(`.crafted button[data-name="${recipe.name}"]`).focus({preventScroll:true});
+    update();
+    showAdvancement(recipe);
+    const result = get(`.crafted button[data-name="${recipe.name}"]`);
+    (result || get(".book-toggle")).focus({preventScroll:true});
   };
   get(".book-toggle").onclick = event => {
     const book = get("#recipe-book");
     book.hidden = !book.hidden;
     event.currentTarget.setAttribute("aria-expanded", !book.hidden);
   };
-  hint.onclick = () => { hints = !hints; update(); };
-  clear.onclick = () => { grid.fill(" "); update(); };
   selectMaterial(null);
   update();
   document.querySelector(".cta").onclick = () => game.showModal();

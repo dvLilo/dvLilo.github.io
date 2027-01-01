@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.svg?v=transparent1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=transparent1" sizes="180x180">
 <link rel="stylesheet" href="style.css?v=valley-rise1">
-<link rel="stylesheet" href="game.css?v=perf1">
+<link rel="stylesheet" href="game.css?v=book8">
 <script defer src="profile.js?v=footer2"></script>
 <script defer src="page.js?v=perf1"></script>
 <script defer src="portrait.js?v=perf1"></script>
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="play.css?v=wipe1">
 <script defer src="play.js?v=wipe2"></script>
 <script defer src="footer.js?v=magnetic2"></script>
-<script defer src="game.js?v=drag1"></script>
+<script defer src="game.js?v=book3"></script>
 </head>
 <body>
 <main>
@@ -94,7 +94,7 @@
       </g>
       <path class="frost" fill="#edfaff" d="M-6 38H4v2H-6zM0 34h19v2H0zM19 38h12v2H19zM31 42h10v2H31zM82 41h14v2H82zM96 36h9v2h-9zM105 32h15v2h-15zM116 35h10v2h-10z"/>
     </svg>
-    <span>6 recipes. 6 facts.</span>
+    <span id="recipe-count">6 recipes. 6 facts.</span>
     <button class="cta" type="button" aria-haspopup="dialog" aria-controls="arcade">
       Craft with me
     </button>
@@ -310,11 +310,12 @@
     <section class="frame" id="recipe-book" hidden>
       <div class="collection-bar"><h3>Recipes</h3><span id="progress"></span></div>
       <div class="recipes" role="group" aria-label="Choose a recipe"></div>
-      <div class="craft-tools">
-        <button id="hint" type="button" aria-pressed="false">Show hint</button>
-        <button id="clear-grid" type="button">Clear grid</button>
+      <div class="recipe-pages" role="group" aria-label="Recipe pages">
+        <button type="button" aria-label="Previous recipe page" disabled></button>
+        <span aria-live="polite" aria-atomic="true"></span>
+        <button type="button" aria-label="Next recipe page" disabled></button>
       </div>
-      <p id="game-guide">Pick a material. Click or drag to fill slots. Tap again to remove.</p>
+      <p id="game-guide">Tap a recipe to preview or clear it. Drag materials to fill slots.</p>
     </section>
   </div>
   <div class="carried" hidden aria-hidden="true"></div>
