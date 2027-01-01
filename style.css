@@ -34,6 +34,7 @@ header nav div:has(a:is(:hover,:focus-visible,:active)) h2{color:white}
 header nav div:has(a:is(:hover,:focus-visible,:active)) .baybayin{color:#ff665c;scale:1.12}
 header nav div:has(a:is(:hover,:focus-visible,:active))::before{height:.86em}
 header nav div:has(a+a:is(:hover,:focus-visible,:active))::before{height:2.49em}
+header nav div:has(a+a+a:is(:hover,:focus-visible,:active))::before{height:4.12em}
 header nav a:is(:focus-visible,:active){color:#ff665c}
 nav a{display:flex;position:relative;width:fit-content;margin-top:.48em;overflow:clip;white-space:pre}
 nav a span{pointer-events:none;text-shadow:0 1lh currentColor}
@@ -331,4 +332,172 @@ img.footer-portrait{
   .bio{padding-inline:5vw}
   .bio p > span:first-child{font-size:8.3vw;margin-bottom:.8em}
   .bio p > span:last-child{margin-top:.55em}
+}
+
+
+/* Selected work */
+.work{
+  background:#fff;color:#151514;padding:6svh 1.5vw 10svh;
+  font-size:clamp(16px,1.28vw,26px);line-height:1.15;letter-spacing:-.045em;
+}
+.work h2{font:inherit;margin:0 0 1.6em 50%}
+.work h2 em{font:italic 1.05em Georgia,serif}
+.projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(64px,12vw,240px) 2px}
+.projects .wide{grid-column:span 2}
+.projects figure > div{height:33.4vw;overflow:hidden;background:#e5e3e0}
+.projects img{display:block;width:100%;height:100%;object-fit:cover}
+.projects img[src$="/form.jpg"]{object-position:50% 26%}
+.projects figcaption{margin-top:.65em}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.motion.paused)) .projects img{
+    height:128%;
+    translate:0 var(--drift,-11%);
+  }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  body:not(:has(.motion.paused)) .projects img{transition:transform .7s cubic-bezier(.22,.68,.25,1)}
+  body:not(:has(.motion.paused)) .projects figure:hover img{transform:scale(1.045)}
+}
+@media(max-width:760px){
+  .work{padding-inline:4vw;font-size:clamp(14px,3.7vw,18px)}
+  .work h2{margin-left:0;font-size:1.35em}
+  .projects{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10vw}
+  .projects figure > div{height:62vw}
+}
+
+/* Work detail dialog */
+.projects figure{position:relative}
+.projects button::after{content:"";position:absolute;inset:0}
+.projects button:focus-visible::after{outline:2px solid #bc4537;outline-offset:-2px}
+html:has(#project[open]){overflow:hidden;overscroll-behavior:none}
+#project{
+  --gutter:clamp(20px,2.4vw,44px);
+  margin:auto;border:0;width:min(94vw,1120px);max-width:none;max-height:92dvh;overflow-y:auto;
+  background:var(--paper,#faf9f7);color:#191817;overscroll-behavior:contain;
+  font-size:clamp(15px,1.15vw,19px);letter-spacing:-.035em;
+}
+#project::backdrop{background:#090908cb}
+.project-sheet{padding:0 var(--gutter) var(--gutter)}
+.project-bar,.project-close{display:flex;align-items:center}
+.project-bar{
+  position:sticky;top:0;z-index:1;justify-content:space-between;background:var(--paper,#faf9f7);
+  padding-block:clamp(6px,1vw,18px);
+}
+.project-number{color:#57534e}
+.project-close{gap:.6em;min-height:44px}
+.project-close span{font:normal 1.55em/1 Arial}
+.project-details{
+  display:grid;grid-template-columns:1.65fr 1fr;gap:1.25em 7%;
+  padding-block:clamp(20px,3vw,48px) clamp(32px,4vw,64px);
+}
+.project-details h2{grid-column:1/-1;font:500 clamp(48px,7vw,96px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.07em}
+#project p{line-height:1.48;letter-spacing:-.018em;max-width:56ch}
+.project-details p{font-size:1.18em}
+.project-details dl{display:grid;grid-template-columns:auto 1fr;align-self:start}
+.project-details :is(dt,dd){border-top:1px solid #d6d3cd;padding-block:.6em}
+.project-details dt{color:#655f5b;padding-right:1em}
+.project-details dd{text-align:right}
+.project-media figure > div{display:flex;align-items:center;justify-content:center;background:#e9e6e1}
+.project-media :is(img,video){display:block;width:100%;aspect-ratio:auto 3/2}
+.project-media video{background:#111;max-height:74dvh}
+.project-media figure > div:has(> :nth-child(2)){gap:5%;padding:5%}
+.project-media figure > div:has(> :nth-child(2)) > *{
+  width:38%;aspect-ratio:auto 400/820;box-shadow:0 10px 30px #2118051c;
+}
+.project-media figcaption{
+  display:grid;grid-template-columns:1fr 1.5fr;gap:1em;
+  padding:clamp(18px,2.5vw,36px) 0 clamp(48px,6vw,90px);
+}
+.project-media h3{font:500 clamp(24px,2.4vw,36px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em}
+.project-next{display:block;width:100%;text-align:right;padding:1em 0;min-height:44px;color:#a33429;border-top:1px solid #d6d3cd;font-size:1.3em}
+#project button:hover{color:#bc4537}
+#project button:focus-visible{outline:2px solid #bc4537;outline-offset:1px}
+@media(max-width:700px){
+  .project-details,.project-media figcaption{grid-template-columns:1fr;gap:14px}
+  .project-details p{font-size:1.05em}
+  .project-media figure > div:has(> :nth-child(2)) > *{width:47.5%}
+  .project-next{font-size:1.1em}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.motion.paused)) #project[open]{animation:project-in .32s ease-out}
+  @keyframes project-in{from{opacity:0;translate:0 15px}}
+}
+
+/* Work case studies share controls, but the presentation follows each project. */
+#project[data-layout=hue]{--paper:#161619;color:#f5f4f1}
+[data-layout=hue] :is(.project-number,dt){color:#bebbc5}
+[data-layout=hue] :is(dt,dd,.project-next){border-color:#424248}
+[data-layout=hue] .project-next{color:#ff9077}
+[data-layout=hue] .project-media figure > div{background:#24242b}
+[data-layout=hue] .project-media h3::before{
+  content:"0" counter(screen) " / ";color:#ff9077;font: .55em monospace;vertical-align:middle;
+}
+[data-layout=hue] .project-media{counter-reset:screen}
+[data-layout=hue] figure{counter-increment:screen}
+
+[data-layout=stride] h2{font-weight:900;text-transform:uppercase;font-style:italic;color:#cb271f}
+[data-layout=stride] .project-media figure > div{background:#c9201e}
+[data-layout=stride] h3{font-weight:bold;letter-spacing:-.055em}
+#project[data-layout=form]{--paper:#f4eedf}
+[data-layout=form] h2{font:italic clamp(48px,10vw,136px)/.95 Georgia,serif;text-align:center}
+[data-layout=form] h3{font-family:Georgia,serif;font-style:italic}
+[data-layout=form] .project-media figure > div{background:#0c4148}
+#project[data-layout=stillwater]{--paper:#eff1e9;color:#22372e}
+[data-layout=stillwater] :is(h2,h3){font-family:Georgia,serif;letter-spacing:-.055em}
+[data-layout=stillwater] .project-details{display:flex;flex-direction:column;align-items:center;text-align:center}
+[data-layout=stillwater] .project-details dl{width:min(100%,440px);align-self:center;text-align:left}
+[data-layout=stillwater] .project-media figure > div{background:#283e35}
+[data-layout=stillwater] .project-media figcaption{display:block;text-align:center}
+[data-layout=stillwater] figcaption p{margin:.8em auto 0}
+#project[data-layout=sala]{--paper:#ede9e1}
+[data-layout=sala] h2{font-family:Georgia,serif}
+[data-layout=sala] h3{font-size:1.35em}
+#project[data-layout=notes]{--paper:#fff5f1;color:#57271c}
+[data-layout=notes] :is(h2,h3){font-family:Georgia,serif;font-weight:normal}
+[data-layout=notes] .project-media figure > div{background:#ead7ce}
+
+@media(min-width:801px){
+  /* Alternating product spreads and a mobile-first fragrance story. */
+  :is([data-layout=stride],[data-layout=notes]) .project-media figure{
+    display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:5%;margin-bottom:7%;
+  }
+  :is([data-layout=stride],[data-layout=notes]) .project-media figcaption{
+    display:block;padding:0;
+  }
+  :is([data-layout=stride],[data-layout=notes]) figcaption p{margin-top:1em}
+  [data-layout=stride] figure:nth-child(even){grid-template-columns:1fr 1.8fr}
+  [data-layout=stride] figure:nth-child(even) > div{order:1}
+  [data-layout=stride] .project-details h2{grid-column:1;grid-row:1/3;font-size:clamp(64px,11vw,150px)}
+  [data-layout=stride] .project-details{grid-template-columns:1fr 1.2fr;align-items:center}
+
+  /* The lookbook ends with a wide spread. The ink experiment opens with one. */
+  :is([data-layout=form],[data-layout=hue]) .project-media{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3%;
+  }
+  [data-layout=form] figure:last-child,[data-layout=hue] figure:first-child{grid-column:1/-1}
+  :is([data-layout=form],[data-layout=hue]) .project-media figcaption{grid-template-columns:1fr}
+  [data-layout=form] .project-media figure:last-child > div > img{width:29%}
+
+  [data-layout=stillwater] .project-media figure:first-child > div{margin-inline:calc(-1 * var(--gutter))}
+  [data-layout=stillwater] .project-media figure:nth-child(2){width:76%;margin:auto}
+
+  /* A fixed project brief beside the scrolling interior archive. */
+  [data-layout=sala] .project-sheet{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:5%;align-items:start;
+  }
+  [data-layout=sala] .project-bar{grid-column:1/-1}
+  [data-layout=sala] .project-details{position:sticky;top:88px;grid-template-columns:1fr;padding:0}
+  [data-layout=sala] .project-media figcaption{grid-template-columns:1fr}
+  [data-layout=sala] .project-next{grid-column:2}
+
+  [data-layout=notes] .project-sheet{display:grid;grid-template-columns:42% 1fr;column-gap:5%;align-items:center}
+  [data-layout=notes] .project-bar,[data-layout=notes] .project-next{grid-column:1/-1}
+  [data-layout=notes] .project-details{grid-template-columns:1fr;padding:0}
+  [data-layout=notes] .project-media{display:contents}
+  [data-layout=notes] .project-media figure{grid-column:1/-1}
+  [data-layout=notes] .project-media figure:first-child{grid-column:2;display:block}
+  [data-layout=notes] .project-media figure:first-child figcaption{padding:1.5em 0 2em}
+}
+@media(max-height:620px){
+  [data-layout=sala] .project-details{position:static}
 }

@@ -7,10 +7,11 @@
 <link rel="icon" href="favicon.ico?v=transparent1" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg?v=transparent1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=transparent1" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=valley-rise1">
+<link rel="stylesheet" href="style.css?v=work6">
 <link rel="stylesheet" href="game.css?v=book8">
 <script defer src="profile.js?v=footer2"></script>
-<script defer src="page.js?v=perf1"></script>
+<script defer src="page.js?v=work4"></script>
+<script defer src="work.js?v=3"></script>
 <script defer src="portrait.js?v=perf1"></script>
 <script defer src="scribble.js?v=perf1"></script>
 <link rel="stylesheet" href="play.css?v=wipe1">
@@ -39,6 +40,7 @@
       <div>
         <h2 lang="tl"><span class="baybayin" lang="tl-Tglg" aria-hidden="true">ᜎᜒ</span>Likha</h2>
         <a href="#top">Portrait</a>
+        <a href="#work">Work</a>
         <a href="#process">Process</a>
       </div>
       <div>
@@ -219,6 +221,36 @@
     </div>
   </div>
 </section>
+<section class="work" id="work" aria-labelledby="work-title">
+  <h2 id="work-title"><em>Selected</em> work<br>Websites and experiments</h2>
+  <!-- Placeholder projects. The third and fourth covers span two columns. -->
+  <div class="projects">
+    <figure>
+      <div><img src="assets/work/hue.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="hue" aria-haspopup="dialog" aria-controls="project">Hue Lab</button><br>Creative Coding</figcaption>
+    </figure>
+    <figure>
+      <div><img src="assets/work/stride.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="stride" aria-haspopup="dialog" aria-controls="project">Stride</button><br>E-commerce</figcaption>
+    </figure>
+    <figure class="wide">
+      <div><img src="assets/work/form.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="form" aria-haspopup="dialog" aria-controls="project">Form Studio</button><br>Frontend Development</figcaption>
+    </figure>
+    <figure class="wide">
+      <div><img src="assets/work/stillwater.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="stillwater" aria-haspopup="dialog" aria-controls="project">Stillwater</button><br>Web Design + Development</figcaption>
+    </figure>
+    <figure>
+      <div><img src="assets/work/sala.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="sala" aria-haspopup="dialog" aria-controls="project">Sala</button><br>Web Development</figcaption>
+    </figure>
+    <figure>
+      <div><img src="assets/work/notes.jpg" alt="" loading="lazy" decoding="async"></div>
+      <figcaption><button type="button" data-project="notes" aria-haspopup="dialog" aria-controls="project">Notes</button><br>Interaction Design</figcaption>
+    </figure>
+  </div>
+</section>
 <section class="info" aria-labelledby="coming-soon">
   <svg class="scribble" aria-hidden="true" width="100" height="100" viewBox="-50 -50 100 100">
     <path class="thread"/>
@@ -292,6 +324,25 @@
     <a data-email></a>
   </div>
 </footer>
+<dialog id="project" aria-labelledby="project-title">
+  <div class="project-sheet">
+    <div class="project-bar">
+      <span class="project-number"></span>
+      <button type="button" class="project-close" autofocus>Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="project-details">
+      <h2 id="project-title"></h2>
+      <p></p>
+      <dl>
+        <dt>Role</dt><dd class="project-role"></dd>
+        <dt>Tools</dt><dd class="project-tools"></dd>
+        <dt>Year</dt><dd class="project-year"></dd>
+      </dl>
+    </div>
+    <div class="project-media"></div>
+    <button class="project-next" type="button"></button>
+  </div>
+</dialog>
 <dialog id="arcade" aria-labelledby="game-title" aria-describedby="game-guide">
   <div class="game-panel">
     <section class="craft-panel frame">

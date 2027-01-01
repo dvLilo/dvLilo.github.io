@@ -269,7 +269,7 @@ new IntersectionObserver(([entry]) => {
 
 // Smooth vertical wheel input while keeping continuous gestures responsive.
 function setupWheelScroll() {
-  const game = find("#arcade");
+  const modalOpen = () => !!find("dialog[open]");
   let frame = null, position, target, lastTime, limit;
   let previousTime = -Infinity, rapidEvents = 0, velocity = 0;
 
@@ -281,7 +281,7 @@ function setupWheelScroll() {
   }
 
   function glide(now) {
-    if (game?.open) return stop();
+    if (modalOpen()) return stop();
     const elapsed = Math.max(0, Math.min(50, now - lastTime));
     lastTime = now;
     // A critically damped spring softens the start of each notch and
@@ -298,7 +298,7 @@ function setupWheelScroll() {
   }
 
   window.addEventListener("wheel", event => {
-    if (game?.open || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+    if (modalOpen() || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
         event.shiftKey || !motionAllowed.matches || find(".motion").classList.contains("paused")) {
       stop();
       return;
@@ -333,3 +333,39 @@ function setupWheelScroll() {
   motionAllowed.addEventListener("change", stop);
 }
 setupWheelScroll();
+
+// Move each oversized cover inside its fixed crop as the row crosses the viewport.
+function setupWorkParallax() {
+  const covers = document.querySelectorAll(".projects img");
+  const motion = find(".motion");
+  let frame = null;
+
+  function update() {
+    frame = null;
+    if (!motionAllowed.matches || motion.classList.contains("paused")) return;
+    const height = innerHeight;
+    const boxes = Array.from(covers, image => image.parentElement.getBoundingClientRect());
+    boxes.forEach((box, index) => {
+      if (box.bottom < 0 || box.top > height) return;
+      const position = Math.max(0, Math.min(1, (box.top + box.height / 2) / height));
+      covers[index].style.setProperty("--drift", -21.8 * position + "%");
+    });
+  }
+
+  function schedule() {
+    if (frame === null) frame = requestAnimationFrame(update);
+  }
+
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      window.addEventListener("scroll", schedule, {passive:true});
+      schedule();
+    } else {
+      window.removeEventListener("scroll", schedule);
+    }
+  }).observe(find(".projects"));
+  window.addEventListener("resize", schedule);
+  motionAllowed.addEventListener("change", schedule);
+  motion.addEventListener("click", schedule);
+}
+setupWorkParallax();
